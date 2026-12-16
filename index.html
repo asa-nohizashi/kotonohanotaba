@@ -68,7 +68,7 @@ nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--i
     <li><span class="gfl" id="gfl"></span><div><b>花びら</b>いいと思った蕾に贈ります。4枚集まると満開に。</div></li>
     <li><span class="gstar" aria-hidden="true">☆</span><div><b>押し花帳</b>気に入った蕾をしまっておけます。「自分の庭」から見られます。</div></li>
   </ul>
-  <p class="mute" style="margin:0 0 6px;font-size:12px">見るだけならログインはいりません。蕾をつけたり花びらを贈ったりするときは、Googleでログインしてニックネームを決めてください。</p>
+  <p class="mute" style="margin:0 0 6px;font-size:12px">見るだけならログインはいりません。蕾をつけたり花びらを贈ったりするときは、右上の「ログイン」から、Googleかゲストで参加してニックネームを決めてください。</p>
   <p class="mute" style="margin:0 0 10px;font-size:12px">毎週、花びらを多く集めた人に「花束賞」、多く集めた蕾に「一輪賞」が贈られます。</p>
   <button class="pri" id="guideOk">はじめる</button></div></section>
 
@@ -183,6 +183,8 @@ main{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 60px}
 .award summary .ic{width:14px;height:14px;margin:0;flex:none}
 .award .who{color:var(--hanaInk);font-weight:700}
 .awd{padding:0 0 10px 20px}.awd p{margin:2px 0}
+dialog#loginDlg{border:1px solid var(--ink);padding:18px;background:#fff;color:var(--ink)}dialog#loginDlg::backdrop{background:rgba(0,0,0,.35)}
+.guestnote{border:1px dashed var(--hana);padding:10px 14px;margin-bottom:14px;font-size:13px;display:grid;gap:8px}
 dialog#nickDlg{border:1px solid var(--ink);padding:18px;background:#fff;color:var(--ink)}dialog#nickDlg::backdrop{background:rgba(0,0,0,.35)}
 .fdiv{display:flex;justify-content:center;margin:26px 0 6px}.fdiv svg{width:110px;height:30px}
 .notice{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
@@ -236,6 +238,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #toast[hidden]{display:none}
 </style>
 <div id="toast" hidden></div>
+<dialog id="loginDlg"><div style="display:grid;gap:10px;min-width:min(80vw,340px)">
+  <b style="font:800 18px 'Shippori Mincho',serif">言の花の束に参加する</b>
+  <button class="pri" id="loginGoogle">Googleでログイン</button>
+  <button id="loginGuest">ゲストで参加（ニックネームだけ）</button>
+  <p class="mute" style="margin:0;font-size:12px">Googleの名前やメールアドレスは、ほかの人には表示されません。表示されるのはニックネームだけです。ゲストで始めても、あとからGoogleアカウントにつなげて記録を引き継げます。</p>
+  <button type="button" id="loginCancel" style="border:0;background:none;color:var(--mute)">やめる</button></div></dialog>
 <dialog id="nickDlg"><form id="nickDF" method="dialog" style="display:grid;gap:10px;min-width:min(80vw,340px)">
   <b style="font:800 18px 'Shippori Mincho',serif">ニックネームを決めましょう</b>
   <p class="mute" style="margin:0">言の花の束では、ニックネームで表示されます。Googleアカウントの名前は表示されません。</p>
@@ -394,12 +402,13 @@ function myStats(){const mine=rawE.filter(e=>e.by===me);const flowers=mine.reduc
   return {mine,flowers,cur,best,todayDone:days.has(key(new Date()))}}
 let gsub='mine';
 function vGarden(){
-  if(!me)return '<div class="notice" style="display:grid;gap:10px"><span>Googleでログインすると、自分の庭が見られます。蕾をつけたり、花びらを贈ったりもできるようになります。</span><button class="pri" data-login="1">Googleでログイン</button></div>';
+  if(!me)return '<div class="notice" style="display:grid;gap:10px"><span>ログインかゲストで参加すると、自分の庭が見られます。蕾をつけたり、花びらを贈ったりもできるようになります。</span><button class="pri" data-login="1">参加する</button></div>';
   const s=myStats(),es=[...s.mine].sort((a,b)=>b.at-a.at);
   return `<div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div><h2 style="font:700 22px 'Shippori Mincho',serif;margin:0 0 2px;letter-spacing:.1em"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>自分の庭</h2><p class="mute" style="margin:0">つけた蕾と押し花、集まった花びらの記録です。</p></div></div>
   <div class="gstats"><div><b>${s.flowers}</b><span>もらった花びら</span></div><div><b>${s.mine.length}</b><span>つけた蕾</span></div><div><b>${s.mine.filter(e=>likeCount(e.id)>=FULL).length}</b><span>満開になった蕾</span></div><div><b>${s.cur}<small style="font-size:14px">日</small></b><span>連続記録（最長${s.best}日）</span></div></div>
   ${(()=>{const aw=myAwards();return `<div class="medals"><div class="lab2">受賞の記録</div>${aw.length?aw.map(a=>`<div class="medal"><svg aria-hidden="true"><use href="#fl"/></svg><div><b>${a.k}</b><span>${md(a.ws)}〜${md(a.ws+WK-864e5)}・${esc(a.d)}</span></div></div>`).join(''):'<p class="mute" style="margin:4px 0 0">まだ受賞はありません。花束賞や一輪賞をとると、ここに証が残ります。</p>'}</div>`})()}
   ${s.cur&&!s.todayDone?'<p class="mute" style="margin:-6px 0 12px;text-align:center">今日も蕾をつけると、記録がつながります。</p>':''}
+  ${auth&&auth.currentUser&&auth.currentUser.isAnonymous?`<div class="guestnote"><span>いまは<b>ゲスト</b>で参加しています。ゲストのままだと、別のスマホやブラウザ、履歴を消したあとには、この記録に戻れません。</span><button class="pri" data-linkg="1">Googleアカウントにつなげて記録を残す</button></div>`:''}
   <details class="nickd"${myNick()?'':' open'}><summary>ニックネーム${myNick()?'：<b class="who">'+esc(myNick())+'</b>（変える）':'を決める'}</summary><form class="add" id="nickF" style="margin:8px 0 0">${nickRow(true)}<button class="pri">保存する</button><p class="mute" style="margin:0">つけた蕾や種に表示される名前です。Googleアカウントの名前は表示されません。</p></form></details>
   <div class="bar" style="margin:16px 0 12px"><span class="seg"><button data-gsub="mine" aria-pressed="${gsub==='mine'}">つけた蕾 ${s.mine.length}</button><button data-gsub="saved" aria-pressed="${gsub==='saved'}">押し花帳 ${saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean).length}</button></span></div>
   ${gsub==='saved'?`<p class="mute" style="margin:0 0 10px">☆を押した蕾が、押し花になってここに挟まれます。あなただけに見えます。</p><ul class="ent">${saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean).map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ押し花はありません</li>'}`:`<ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ蕾をつけていません</li>'}`}
@@ -439,7 +448,7 @@ function forceRender(){const a=document.activeElement;if(a&&a.blur)a.blur();rend
 
 /* ---------- 操作 ---------- */
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function askLogin(){toast('Googleでログインすると参加できます');openLogin()}
+function askLogin(){openLogin()}
 function askNick(){const d=$('#nickDlg');d.querySelector('input').value=drafts.__nick||'';try{d.showModal()}catch(e){d.setAttribute('open','')}}
 async function write(fn,ok,opt){if(!me){askLogin();return false}if(!(opt&&opt.nonick)&&!myNick()){askNick();return false}
   try{await fn();if(ok)toast(ok);return true}catch(e){toast(isBan(me)?'このアカウントは投稿が止められています':'うまく保存できませんでした。時間をおいてもう一度お試しください');return false}}
@@ -452,6 +461,8 @@ document.addEventListener('click',async e=>{
   if(b.dataset.catf){catF=b.dataset.catf==='すべて'?null:b.dataset.catf;forceRender();return}
   if(b.dataset.setcat){const t=rawT.find(x=>x.id===topicId);if(t)await write(()=>db.doc('topics/'+t.id).set({...Object.fromEntries(Object.entries(t).filter(([k])=>k!=='id')),cat:b.dataset.setcat}),'分類を変えました');return}
   if(b.dataset.login){openLogin();return}
+  if(b.dataset.linkg){linkGoogle();return}
+  if(b.dataset.guestsw){const v=b.dataset.guestsw==='on';if(await write(()=>db.doc('mod/settings').set({guest:v}),v?'ゲスト参加をオンにしました':'ゲスト参加をオフにしました')){guestOK=v;admToday()}return}
   if(b.dataset.logout){auth.signOut();return}
   if(b.dataset.gsub){gsub=b.dataset.gsub;forceRender();return}
   if(b.dataset.openbud){if(blooming)return;const k=b.dataset.openbud;b.classList.add('blooming');blooming=true;const go=()=>{blooming=false;opened.add(k);justOpened=k;forceRender()};if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else setTimeout(go,700);return}
@@ -523,7 +534,7 @@ function admToday(){const t=todayTopic();const fixed=todayPick&&todayPick.date==
   $('#admT').innerHTML=`<p style="margin:0 0 6px">いま：<b>${t?esc(t.word):'―'}</b><span class="mute">（${fixed?'あなたが決めた種':'自動で選ばれた種'}）</span></p>
   <div class="bar" style="margin:0 0 6px"><button data-today="rand">ランダムに選び直す</button>${fixed?'<button data-today="auto">自動に戻す</button>':''}</div>
   <div class="cats">${[...topics].sort((a,b)=>a.word.localeCompare(b.word,'ja')).map(x=>`<button class="chip" data-today="${esc(x.id)}" aria-pressed="${t&&t.id===x.id}">${esc(x.word)}</button>`).join('')}</div>
-  <p class="mute" style="margin:6px 0 0;font-size:12px">決めた種は今日だけ有効です。明日はまた自動で選ばれます。</p>`;
+  <p class="mute" style="margin:6px 0 0;font-size:12px">決めた種は今日だけ有効です。明日はまた自動で選ばれます。</p><div class="lab2" style="margin-top:14px">ゲスト参加</div><div class="bar" style="margin:4px 0 0"><span class="seg"><button data-guestsw="on" aria-pressed="${guestOK}">オン</button><button data-guestsw="off" aria-pressed="${!guestOK}">オフ</button></span><span class="mute" style="font-size:12px">オフにすると、新しくゲストで参加できなくなります</span></div>`;
   const f=$('#noticeF');if(f&&document.activeElement!==f.t)f.t.value=notice;}
 function admUI(){admMod();admToday();
   $('#admS').innerHTML=Object.entries(SS).map(([k,s])=>`<button class="chip" data-season="${k}" aria-pressed="${curSeason===k}">${s.name}${k===realSeason?'（今月）':''}</button>`).join('');
@@ -548,10 +559,20 @@ const FB_CONFIG={apiKey:"AIzaSyCsHh3sfkOE6VoYUeJXRzYV0i4GoezrkxU",authDomain:"ko
 let fs=null,auth=null;
 const wrapQ=s=>({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:s.metadata});
 const wrapD=s=>({exists:s.exists,data:()=>s.data()||{}});
-function openLogin(){if(!auth)return;const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(err=>{if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(p);else if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('ログインできませんでした')})}
+let guestOK=true;
+function googleLogin(){const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(err=>{if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(p);else if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('ログインできませんでした')})}
+function openLogin(){if(!auth)return;if(!guestOK){googleLogin();return}const d=$('#loginDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function linkGoogle(){const u=auth.currentUser;if(!u)return;const p=new firebase.auth.GoogleAuthProvider();
+  u.linkWithPopup(p).then(()=>{toast('Googleアカウントとつなげました。記録はそのまま引き継がれています');forceRender()}).catch(err=>{
+    if(err&&err.code==='auth/credential-already-in-use')toast('そのGoogleアカウントは、すでに別の記録で使われています');
+    else if(err&&err.code==='auth/popup-blocked')u.linkWithRedirect(p);
+    else if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('つなげられませんでした')})}
+$('#loginGoogle').addEventListener('click',()=>{$('#loginDlg').close();googleLogin()});
+$('#loginGuest').addEventListener('click',()=>{$('#loginDlg').close();auth.signInAnonymously().catch(()=>toast('ゲストで参加できませんでした'))});
+$('#loginCancel').addEventListener('click',()=>$('#loginDlg').close());
 $('#loginBtn').addEventListener('click',openLogin);
 $('#nickCancel').addEventListener('click',()=>$('#nickDlg').close());
-$('#nickDF').addEventListener('submit',async e=>{e.preventDefault();const v=e.target.nick.value.trim();if(!v)return;if(await saveNick(v)){$('#nickDlg').close();toast('ニックネームを決めました。もう一度どうぞ');forceRender()}});
+$('#nickDF').addEventListener('submit',async e=>{e.preventDefault();const v=e.target.nick.value.trim();if(!v)return;if(await saveNick(v)){$('#nickDlg').close();toast('ニックネームを決めました');forceRender()}});
 render();
 const timer=setTimeout(()=>{if(!rawT.length)note('読み込みに時間がかかっています。通信環境を確かめて、ページを開き直してください。')},10000);
 let userSubs=[];let topicsServer=false;
@@ -566,6 +587,7 @@ try{
   db.collection('entries').onSnapshot(s=>{rawE=s.docs.map(x=>({id:x.id,...x.data()}));refilter();done();soon();if(!$('#adm').hidden)admMod()});
   db.doc('mod/bans').onSnapshot(s=>{bans=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];refilter();soon()});
   db.collection('mod').onSnapshot(s=>{const o={};s.docs.forEach(x=>{if(!x.id.startsWith('aw-'))return;const v=x.data();if(v&&Array.isArray(v.people)&&Array.isArray(v.buds))o[+x.id.slice(3)]=v});frozen=o;modLoaded=true;soon()});
+  db.doc('mod/settings').onSnapshot(s=>{guestOK=!(s.exists&&s.data().guest===false);$('#loginGuest').hidden=!guestOK;if(!$('#adm').hidden)admToday()});
   db.doc('mod/notice').onSnapshot(s=>{notice=s.exists&&typeof s.data().text==='string'?s.data().text.slice(0,60):'';showBand()});
   db.doc('mod/today').onSnapshot(s=>{todayPick=s.exists&&s.data().date?{date:s.data().date,tid:s.data().tid}:null;soon();if(!$('#adm').hidden)admToday()});
   db.doc('mod/dismissed').onSnapshot(s=>{dismissed=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];if(!$('#adm').hidden)admMod()});
