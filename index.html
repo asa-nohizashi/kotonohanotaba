@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>言の花の束</title>
+<meta name="description" content="言の花の束（ことのはのたば）。お題の言葉を種としてまき、仲間それぞれの言い換えを蕾としてつけていく共有の言い換え帳。花びら（いいね）が4枚集まると蕾が満開になる。お題の言葉に対して言い換えと例文を投稿し、明るい・不穏・切ないなどのニュアンスで絞り込み、いいねで人気順に並べられる。毎日の今日のお題と、気に入った言い換えを取っておくマイ保存がある。週ごとに花びらを多く集めた人を花束賞として表彰する。小説やシナリオを書く人向けの類語辞典・語彙ノートのような場所。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* 辞書の紙面。藍の帯と珊瑚の印。見出し語はしっぽり明朝で大きく。 */
+:root{color-scheme:only light;--bg:#ffffff;--paper:#ffffff;--ink:#151515;--mute:#777370;--line:#e6e4e0;--ai:#151515;--sango:#b8362a;--soft:#f4f3f1;--sun:var(--sango);--hana:#d98fa1;--hana2:#f6e3e8;--leaf:#8aa98a}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:only light}
+html{background:#fff;color:#151515}
+input,textarea,select,button{background-color:#fff;color:#151515}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);letter-spacing:.02em;color:var(--ink);font:16px/1.6 "Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--paper)}
+input,textarea{font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:10px 12px;width:100%}
+:focus-visible{outline:2px solid var(--sango);outline-offset:2px}
+.pri{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700;letter-spacing:.1em}
+.mute{color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+header .in{max-width:900px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:10px}
+header h1 rt{font-size:9px;letter-spacing:.1em;color:var(--mute);font-weight:500}
+header h1{margin:0;font:800 22px/1.05 "Shippori Mincho",serif;letter-spacing:.18em;flex:1;padding-top:6px}
+nav.tabs{display:flex;gap:4px;max-width:900px;margin:0 auto;padding:0 max(3vw,14px)}
+nav.tabs{overflow-x:auto}
+nav.tabs button{flex:1 0 auto;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mute);font-weight:500;letter-spacing:.04em;white-space:nowrap;font-size:14px;padding:0 8px}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fl" viewBox="-50 -50 100 100"><g fill="var(--hana2)" stroke="var(--hana)" stroke-width="1.6">
+<path id="pt" d="M0-6C-11-18-12-36 0-44C12-36 11-18 0-6Z"/><use href="#pt" transform="rotate(72)"/><use href="#pt" transform="rotate(144)"/><use href="#pt" transform="rotate(216)"/><use href="#pt" transform="rotate(288)"/></g>
+<circle r="6" fill="#fff" stroke="var(--hana)" stroke-width="1.6"/><g fill="var(--hana)"><circle cx="0" cy="-2" r="1.3"/><circle cx="2" cy="1.5" r="1.3"/><circle cx="-2" cy="1.5" r="1.3"/></g></symbol>
+<symbol id="seed" viewBox="0 0 60 80"><path d="M8 70C20 62 40 62 52 70" fill="none" stroke="var(--leaf)" stroke-width="1.6"/><path d="M6 72h48" stroke="var(--line)" stroke-width="2"/><ellipse cx="30" cy="62" rx="6" ry="8.5" transform="rotate(-25 30 62)" fill="#fff" stroke="var(--hanaInk)" stroke-width="1.6"/><path d="M28 56c2 3 3 7 3 11" fill="none" stroke="var(--hanaInk)" stroke-width="1"/></symbol>
+<symbol id="sprout" viewBox="0 0 60 80"><path d="M6 76h48" stroke="var(--line)" stroke-width="2"/><path d="M30 76V46" stroke="var(--leaf)" stroke-width="2" fill="none"/><path d="M30 50C24 38 12 36 8 42c4 8 16 10 22 8Z" fill="none" stroke="var(--leaf)" stroke-width="1.6"/><path d="M30 46C36 32 50 30 54 36c-4 9-18 12-24 10Z" fill="none" stroke="var(--leaf)" stroke-width="1.6"/></symbol>
+<symbol id="bud" viewBox="0 0 60 80"><path d="M30 78V40" stroke="var(--leaf)" stroke-width="2" fill="none"/><path d="M30 62c-9-1-14-8-14-15 9 1 14 7 14 15Z" fill="none" stroke="var(--leaf)" stroke-width="1.6"/><path d="M30 42c-11-7-11-24 0-32 11 8 11 25 0 32Z" fill="var(--hana2)" stroke="var(--hana)" stroke-width="1.8"/><path d="M30 42c-5-6-5-16 0-24" fill="none" stroke="var(--hana)" stroke-width="1.2"/></symbol>
+<symbol id="s1" viewBox="0 0 60 80"><path d="M30 78V36" stroke="var(--leaf)" stroke-width="2" fill="none"/><path d="M30 64c-9-1-14-8-14-15 9 1 14 7 14 15Z" fill="none" stroke="var(--leaf)" stroke-width="1.6"/><use href="#fl" x="6" y="2" width="48" height="48"/></symbol>
+<symbol id="s3" viewBox="0 0 80 80"><g stroke="var(--leaf)" stroke-width="2" fill="none"><path d="M40 78V40"/><path d="M40 78C36 60 24 50 18 40"/><path d="M40 78C44 60 56 50 62 40"/></g><use href="#fl" x="2" y="14" width="34" height="34"/><use href="#fl" x="44" y="14" width="34" height="34"/><use href="#fl" x="20" y="0" width="40" height="40"/></symbol>
+<symbol id="bq" viewBox="0 0 90 96"><use href="#fl" x="2" y="14" width="34" height="34"/><use href="#fl" x="54" y="14" width="34" height="34"/><use href="#fl" x="14" y="0" width="30" height="30"/><use href="#fl" x="46" y="0" width="30" height="30"/><use href="#fl" x="25" y="10" width="40" height="40"/><path d="M24 48L45 94L66 48Z" fill="#fff" stroke="var(--ink)" stroke-width="1.3"/><path d="M31 52L45 84" stroke="var(--line)" stroke-width="1"/><path d="M45 64c-8-6-14-4-15 0 5 4 11 3 15 0Zm0 0c8-6 14-4 15 0-5 4-11 3-15 0Z" fill="var(--hana)" stroke="none"/></symbol>
+<symbol id="mark" viewBox="-50 -50 100 100"><use href="#fl" x="-50" y="-50" width="100" height="100"/></symbol>
+<symbol id="sprig" viewBox="0 0 120 60"><path d="M4 56C30 40 60 30 116 22" fill="none" stroke="var(--leaf)" stroke-width="1.4"/>
+<path d="M34 42c-2-10 6-16 14-14-1 9-7 14-14 14Z" fill="none" stroke="var(--leaf)" stroke-width="1.3"/><path d="M62 33c0-10 9-14 16-11-2 9-9 12-16 11Z" fill="none" stroke="var(--leaf)" stroke-width="1.3"/>
+<path d="M46 38c4 8 13 9 18 4-5-6-12-7-18-4Z" fill="none" stroke="var(--leaf)" stroke-width="1.3"/>
+<use href="#fl" x="88" y="2" width="30" height="30"/><use href="#fl" x="12" y="30" width="16" height="16"/></symbol></defs></svg>
+<header>
+  <div class="in"><h1><ruby>言<rt>こと</rt>の<rt></rt>花<rt>は</rt>の<rt></rt>束<rt>たば</rt></ruby><span class="season" id="season"></span></h1><button id="loginBtn" hidden>ログイン</button><button id="helpBtn" aria-label="使い方">？</button><svg class="hsprig" aria-hidden="true"><use href="#sprig"/></svg></div>
+  <nav class="tabs" id="tabs"><button data-v="today" aria-selected="true">今日の種</button><button data-v="list">種一覧</button><button data-v="garden">自分の庭</button></nav>
+</header>
+<div id="band" hidden></div>
+<section id="guide" hidden aria-label="はじめての方へ"><div class="gin">
+  <p class="gh">はじめての方へ</p>
+  <ul class="gl">
+    <li><svg aria-hidden="true"><use href="#seed"/></svg><div><b>種</b>言い換えたいお題の言葉です。誰でもまけます。</div></li>
+    <li><svg aria-hidden="true"><use href="#bud"/></svg><div><b>蕾</b>種につける、あなたの言い換えです。例文やニュアンスも添えられます。</div></li>
+    <li><span class="gfl" id="gfl"></span><div><b>花びら</b>いいと思った蕾に贈ります。4枚集まると満開に。</div></li>
+    <li><span class="gstar" aria-hidden="true">☆</span><div><b>押し花帳</b>気に入った蕾をしまっておけます。「自分の庭」から見られます。</div></li>
+  </ul>
+  <p class="mute" style="margin:0 0 6px;font-size:12px">見るだけならログインはいりません。蕾をつけたり花びらを贈ったりするときは、Googleでログインしてニックネームを決めてください。</p>
+  <p class="mute" style="margin:0 0 10px;font-size:12px">毎週、花びらを多く集めた人に「花束賞」、多く集めた蕾に「一輪賞」が贈られます。</p>
+  <button class="pri" id="guideOk">はじめる</button></div></section>
+
+<style>
+main{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 60px}
+.hsprig{width:92px;height:46px;flex:none;margin:-4px 0 -8px}
+.hero{isolation:isolate}
+.hero .bloom{position:absolute;right:-40px;bottom:-62px;width:150px;height:150px;opacity:.5;z-index:-1;pointer-events:none}
+.hero .bloom2{position:absolute;right:104px;bottom:-30px;width:50px;height:50px;opacity:.4;z-index:-1;pointer-events:none}
+.acts .on{color:var(--hana)!important;border-color:var(--hana)!important}
+.topics button{position:relative;overflow:hidden;isolation:isolate}
+.ic{width:20px;height:20px;vertical-align:-3px;margin-right:6px}
+.shead{display:flex;align-items:center;gap:8px;position:relative;padding:14px 0 10px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-bottom:12px;overflow:hidden;isolation:isolate}
+.shead .bloom{position:absolute;right:-30px;top:-34px;width:110px;height:110px;opacity:.45;z-index:-1}
+.empty svg{display:block;width:56px;height:56px;margin:0 auto 8px;opacity:.7}
+.who{color:var(--ink);font-weight:700}
+.award-old{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--hana);border-radius:4px;padding:14px 16px;margin-bottom:16px;display:grid;gap:10px;background:linear-gradient(135deg,#fff 60%,var(--hana2))}
+.award .bloom{position:absolute;right:-24px;top:-24px;width:96px;height:96px;opacity:.6;z-index:-1}
+.award .lab{font-size:12px;color:var(--hana);letter-spacing:.12em;font-weight:700;display:block}
+.award .aname{font:800 24px/1.3 "Shippori Mincho",serif}
+.award .aname .who{font-weight:800;color:var(--hanaInk)}
+.who.win{color:var(--hanaInk)}
+.award .lab2 small{font-weight:400;color:var(--mute);letter-spacing:0}
+.abud{display:flex;gap:10px;align-items:center;margin-top:4px}.abud .bl{width:38px;height:38px}
+.abt{font:800 20px/1.3 "Shippori Mincho",serif}
+.award .now{border-top:1px dashed var(--hana);padding-top:8px;font-size:14px}
+.nickp{margin:0;font-size:13px;color:var(--mute)}
+.nick{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.topics button{grid-template-columns:minmax(0,1fr);padding-right:64px!important;min-height:84px!important}
+.topics .grow{position:absolute;right:6px;bottom:4px;width:54px;height:72px}
+.topics .st-bud b{color:var(--mute)}
+.wmark{width:16px;height:16px;vertical-align:-3px;margin-left:2px}
+.season{font-size:12px;color:var(--mute);letter-spacing:.14em;display:block;margin-top:2px}
+#admBtn{position:fixed;left:12px;bottom:14px;z-index:8;background:var(--paper);border:1px solid var(--hana);color:var(--ink);border-radius:2px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+#adm{position:fixed;left:8px;right:8px;bottom:8px;z-index:9;max-width:520px;margin:0 auto;background:var(--paper);border:1px solid var(--ink);padding:14px;max-height:80vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+#adm .ah{display:flex;justify-content:space-between;align-items:center}
+#adm .ah button{border:0;font-size:22px;min-width:44px}
+.wbig{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}.wbig svg{width:44px;height:44px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mbtn{display:flex;gap:6px;flex-wrap:wrap}.mbtn button{min-height:36px;font-size:13px;padding:0 10px}
+.mbtn .danger,.mbtn .sure{border-color:var(--sango);color:var(--sango)}
+.banl{font-size:11px;border:1px solid var(--sango);color:var(--sango);padding:0 6px;margin-left:6px;border-radius:2px}
+.bann{text-decoration:line-through;color:var(--mute)}
+.rep{margin-left:auto;border:0!important;background:none!important;color:var(--mute);font-size:12px;min-height:32px;padding:0 6px;text-decoration:underline}
+.rep.sure{color:var(--sango);font-weight:700}.rep.done{text-decoration:none}
+.lab2{font-size:12px;letter-spacing:.12em;color:var(--hana);font-weight:700}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--mute)}
+.stages svg{width:100%;height:78px;display:block}
+#band{font-size:12px;color:var(--mute);text-align:center;padding:5px 14px;border-bottom:1px solid var(--line);letter-spacing:.06em;background:var(--bg);overflow-wrap:anywhere}
+#band svg{width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.catl{font-size:11px;color:var(--mute);border:1px solid var(--line);padding:0 6px;border-radius:2px;justify-self:start}
+.gstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.gstats div{border:1px solid var(--line);padding:12px 8px;text-align:center}
+.gstats b{display:block;font:800 30px/1.1 "Shippori Mincho",serif;color:var(--hanaInk)}
+.gstats span{font-size:12px;color:var(--mute)}
+.nickd{border:1px solid var(--line);padding:10px 14px}.nickd summary{cursor:pointer;min-height:28px;font-size:14px}
+.add.compact{padding:8px 10px;gap:8px}
+.qrow{display:flex;gap:6px;align-items:center}.qrow input{flex:1;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 4px}.qrow .pri{flex:none;min-height:40px;padding:0 14px}
+.add.compact .more{display:none}.add.compact.open .more{display:grid;gap:8px}
+.budbtn{display:flex;align-items:center;gap:12px;margin:14px auto 0;height:auto;padding:10px 20px 10px 12px;border:1px dashed var(--hana);background:var(--paper);color:var(--ink);font-size:15px;text-align:left}
+.budbtn small{display:block;font-size:12px;color:var(--mute)}
+.budart{position:relative;width:40px;height:52px;flex:none}.budart svg{position:absolute;inset:0;width:100%;height:100%}
+.budart .b2{transform:scale(.1) rotate(-60deg);opacity:0}
+.budbtn.blooming .b1{transition:transform .35s ease-in,opacity .35s;transform:scaleY(.6) translateY(10px);opacity:0}
+.budbtn.blooming .b2{transition:transform .55s cubic-bezier(.2,1.4,.4,1) .2s,opacity .3s .2s;transform:scale(1.1) rotate(0);opacity:1}
+.budbtn:hover{border-style:solid}
+@keyframes bloomin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.bloomin{animation:bloomin .45s ease-out both}
+.edit{border:1px solid var(--line)!important;background:transparent!important;color:var(--ink);font-size:13px;min-height:34px;padding:0 12px;border-radius:2px;margin-left:auto}
+.edit+.del{margin-left:0}
+.edl{font-size:11px;color:var(--mute)}
+.acts button[data-like]{display:flex;align-items:center;gap:6px;padding:0 10px 0 6px}
+.acts button[data-like] small{font-size:10px;color:var(--mute);margin-left:1px}
+.bl{width:30px;height:30px;flex:none;overflow:visible}
+.bl.fullb{filter:drop-shadow(0 0 3px var(--hana2))}
+.newp{transform-box:fill-box;animation:petal .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes petal{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+.ent li.full{border-color:var(--hana);background:linear-gradient(120deg,var(--paper) 55%,var(--hana2))}
+.gstats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.petals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:var(--mute)}
+.petals svg{width:100%;height:44px;display:block}
+.ichi{display:flex;width:max-content;align-items:center;gap:3px;font:700 11px/1 "Shippori Mincho",serif;color:var(--hanaInk);border:1px solid var(--hana);padding:3px 6px 3px 4px;margin:0 8px 4px 0;vertical-align:middle;background:var(--paper);letter-spacing:.06em}
+.ichi svg{width:14px;height:14px}
+#loginBtn{flex:none;min-height:34px;font-size:13px;padding:0 12px;border:1px solid var(--ink);border-radius:2px;background:#fff;order:2}
+#helpBtn{flex:none;min-height:32px;min-width:32px;padding:0;border-radius:50%;font-size:14px;color:var(--mute);background:transparent;order:2}
+.hsprig{order:3}
+#guide{max-width:900px;margin:12px auto 0;padding:0 max(3vw,14px)}
+#guide .gin{border:1px solid var(--hana);background:var(--paper);padding:14px 16px}
+.gh{margin:0 0 8px;font:800 17px "Shippori Mincho",serif;letter-spacing:.1em}
+.gl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.gl li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.gl svg,.gfl svg{width:36px;height:40px}.gl b{display:block;font-size:15px}
+.gstar{font-size:22px;text-align:center;color:var(--ink)}
+#guideOk{width:100%}
+.medals{border:1px solid var(--line);padding:12px 14px;margin-bottom:14px;display:grid;gap:8px}
+.medal{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.medal svg{width:40px;height:40px}
+.medal b{display:block;font:800 16px "Shippori Mincho",serif;color:var(--hanaInk)}
+.medal span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.hot{margin:0 0 16px}
+.hoth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:8px}.hoth b{font:800 17px "Shippori Mincho",serif;letter-spacing:.08em}.hoth .mute{font-size:12px}
+.hrow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
+.hrow button{flex:none;width:148px;height:auto;min-height:96px;display:grid;align-content:start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--hana);border-radius:4px;background:linear-gradient(150deg,var(--paper) 60%,var(--hana2));position:relative;scroll-snap-align:start;padding-right:46px}
+.hrow b{font:800 20px/1.2 "Shippori Mincho",serif;overflow-wrap:anywhere}
+.hrow span{font-size:11px;color:var(--mute)}
+.hrow .grow{position:absolute;right:4px;bottom:4px;width:40px;height:54px}
+.award{margin:-6px 0 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.award summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:center;min-height:36px;overflow:hidden}
+.award summary::-webkit-details-marker{display:none}
+.award summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.award summary .ic{width:14px;height:14px;margin:0;flex:none}
+.award .who{color:var(--hanaInk);font-weight:700}
+.awd{padding:0 0 10px 20px}.awd p{margin:2px 0}
+dialog#nickDlg{border:1px solid var(--ink);padding:18px;background:#fff;color:var(--ink)}dialog#nickDlg::backdrop{background:rgba(0,0,0,.35)}
+.fdiv{display:flex;justify-content:center;margin:26px 0 6px}.fdiv svg{width:110px;height:30px}
+.notice{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.notice[hidden]{display:none}
+.hero{background:var(--paper);border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);border-radius:0!important;box-shadow:none;border-radius:4px;padding:22px 18px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero .lab{font-size:13px;color:var(--mute);letter-spacing:.12em}
+.word{letter-spacing:.06em;font:800 clamp(40px,11vw,64px)/1.05 "Shippori Mincho",serif;margin:6px 0 4px;overflow-wrap:anywhere}
+.hero .stamp{position:absolute;right:14px;top:18px;width:46px;height:46px;background:none;border:2px solid var(--sango);border-radius:6px;opacity:1;color:var(--sango)!important;font-size:17px!important;line-height:1.05;writing-mode:vertical-rl;display:grid;place-items:center;font:800 30px "Shippori Mincho",serif;transform:rotate(6deg)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{min-height:36px;border-radius:2px;padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--hana2);border-color:var(--hana);color:var(--ink);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:36px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
+</style>
+<main>
+<p class="notice" id="notice">読み込んでいます…</p>
+
+<section id="v-today"></section>
+<section id="v-list" hidden></section>
+<section id="v-saved" hidden></section>
+<section id="v-garden" hidden></section>
+<section id="v-topic" hidden></section>
+</main>
+
+<style>
+.ent{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ent li{background:var(--paper);border:1px solid var(--line);box-shadow:none;border-radius:4px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.ent .tx{font:700 21px/1.4 "Shippori Mincho",serif;overflow-wrap:anywhere}
+.ent .ex{grid-column:1/-1;font:15px/1.8 "Shippori Mincho",serif;color:var(--mute);border-left:3px solid var(--line);padding-left:10px;overflow-wrap:anywhere}
+.ent .meta{grid-column:1/-1;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
+.tag{background:none;border:1px solid var(--line);color:var(--mute);border-radius:2px;font-weight:500!important;padding:1px 8px;font-size:12px;font-weight:700}
+.acts{display:flex;gap:6px;align-items:start}
+.acts button{min-width:44px;padding:0 10px;border-radius:2px;font-size:15px}
+.acts .on{color:var(--sango);border-color:var(--sango);font-weight:700}
+.del{margin-left:auto;border:1px solid var(--sango)!important;background:transparent!important;color:var(--sango);font-size:13px;font-weight:700;min-height:34px;padding:0 12px;border-radius:2px}
+.del.sure{background:var(--sango)!important;color:#fff}
+.from{font-size:13px;color:var(--ai);font-weight:700;grid-column:1/-1}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+form.add{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:14px;display:grid;gap:10px;margin-top:16px}
+form.add h3{margin:0;font:700 17px "Shippori Mincho",serif}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+.topics button{height:auto;min-height:64px;text-align:left;display:grid;gap:2px;padding:10px 14px;border-radius:4px}
+.topics b{font:700 20px/1.2 "Shippori Mincho",serif;overflow-wrap:anywhere}
+.topics span{font-size:12px;color:var(--mute)}
+.dup{margin:0;font-size:14px;color:var(--sango);font-weight:700}.dup:empty{display:none}
+.link{border:0;background:none;color:var(--ai);text-decoration:underline;min-height:32px;padding:0 4px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.back{border:0;background:transparent;color:var(--ai);font-weight:700;padding:0;min-height:36px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 16px;z-index:9;max-width:90vw}
+#toast[hidden]{display:none}
+</style>
+<div id="toast" hidden></div>
+<dialog id="nickDlg"><form id="nickDF" method="dialog" style="display:grid;gap:10px;min-width:min(80vw,340px)">
+  <b style="font:800 18px 'Shippori Mincho',serif">ニックネームを決めましょう</b>
+  <p class="mute" style="margin:0">言の花の束では、ニックネームで表示されます。Googleアカウントの名前は表示されません。</p>
+  <input name="nick" maxlength="20" required placeholder="例：みどり" aria-label="ニックネーム">
+  <div class="bar" style="margin:0;justify-content:flex-end"><button type="button" id="nickCancel">あとで</button><button class="pri">決める</button></div></form></dialog>
+<button id="admBtn" hidden aria-expanded="false">管理・見本</button>
+<section id="adm" hidden aria-label="持ち主用の見本">
+  <div class="ah"><b>管理・見本（持ち主だけ）</b><button id="admX" aria-label="閉じる">×</button></div>
+  <p class="mute" style="margin:0 0 6px">削除・BAN・名前のリセットはみんなの画面に反映されます。季節の切り替えは、あなたの画面だけです。</p>
+  <div class="lab2">お知らせ帯</div><form id="noticeF" class="bar" style="margin:4px 0 14px"><input name="t" maxlength="60" placeholder="例：今週は感情の言葉を集めましょう" aria-label="お知らせ"><button>出す</button><button type="button" id="noticeClr">消す</button></form>
+  <div class="lab2">今日の種</div><div id="admT" style="margin:4px 0 14px"></div>
+  <div class="lab2">通報された蕾</div><div id="admR" style="margin:4px 0 14px"></div>
+  <div class="lab2">メンバー</div><div id="admM" style="margin:4px 0 14px"></div>
+  <div class="lab2">季節の花</div><div class="bar" id="admS" style="margin:4px 0 12px"></div>
+  <div class="lab2">種の育ち方</div><div class="stages" id="admG"></div>
+  <div class="lab2" style="margin-top:12px">蕾の開き方（花びら4枚で満開）</div><div class="petals" id="admP"></div>
+  <div class="lab2" style="margin-top:12px">花束賞の印</div><div id="admW"></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 季節の花 */
+const SS={
+  tsubaki:{ink:'#b03a49',name:'椿',n:5,p:'M0-6C-17-12-18-40 0-42C18-40 17-12 0-6Z',f:'#f6d3d6',s:'#b8404f',c:'#f2c94c',cr:8,leaf:'#5f8a63'},
+  sakura:{ink:'#b85a76',name:'桜',n:5,p:'M0-6C-14-16-16-34-7-42L0-35L7-42C16-34 14-16 0-6Z',f:'#fbe4ea',s:'#d98fa1',c:'#fff',cr:6,leaf:'#8aa98a'},
+  ajisai:{ink:'#4f5fae',name:'紫陽花',n:4,p:'M0-4C-19-10-21-36 0-38C21-36 19-10 0-4Z',f:'#e2e6f8',s:'#6f7fc8',c:'#fff',cr:5,leaf:'#6f9a78'},
+  himawari:{ink:'#9a6b00',name:'向日葵',n:13,p:'M0-12C-6-22-6-38 0-46C6-38 6-22 0-12Z',f:'#ffe38a',s:'#d49a00',c:'#8a5a2b',cr:14,leaf:'#7a9c4a'},
+  kosumosu:{ink:'#a8467a',name:'秋桜',n:8,p:'M0-6C-12-16-13-33-10-42L-5-38L0-43L5-38L10-42C13-33 12-16 0-6Z',f:'#f9dceb',s:'#c4689a',c:'#f2c94c',cr:6,leaf:'#7f9f6f'}};
+const MON=new Date().getMonth()+1;
+const realSeason=MON<=2||MON===12?'tsubaki':MON<=4?'sakura':MON<=6?'ajisai':MON<=8?'himawari':'kosumosu';
+let curSeason=realSeason;
+const KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+function applySeason(k){curSeason=k;const S=SS[k];const r=document.documentElement.style;r.setProperty('--hana',S.s);r.setProperty('--hana2',S.f);r.setProperty('--leaf',S.leaf);r.setProperty('--hanaInk',S.ink);
+ let g=`<g fill="${S.f}" stroke="${S.s}" stroke-width="1.6">`;
+ for(let i=0;i<S.n;i++)g+=`<path d="${S.p}" transform="rotate(${(360/S.n*i).toFixed(1)})"/>`;
+ g+=`</g><circle r="${S.cr}" fill="${S.c}" stroke="${S.s}" stroke-width="1.6"/>`;
+ if(S.cr<10)g+=`<g fill="${S.s}"><circle cx="0" cy="-2" r="1.3"/><circle cx="2" cy="1.5" r="1.3"/><circle cx="-2" cy="1.5" r="1.3"/></g>`;
+ document.getElementById('fl').innerHTML=g;
+ document.getElementById('season').textContent=k===realSeason?KAN[MON]+'月の花・'+S.name:S.name+'（プレビュー中・あなただけに表示）';}
+applySeason(realSeason);
+const TAGS=['明るい','切ない','不穏','コミカル','静か','激しい','上品','くだけた'];
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return 'たった今';if(s<3600)return Math.floor(s/60)+'分前';if(s<86400)return Math.floor(s/3600)+'時間前';return Math.floor(s/86400)+'日前'};
+let db=null,user=null,me=null,owner=false,names={};
+let topics=[],entries=[],likes={},saved=[];
+let view='today',topicId=null,sort='pop',tagF=null,listQ='';
+let tT=null;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,3500)};
+const note=m=>{const n=$('#notice');n.hidden=!m;n.textContent=m||''};
+
+let rawT=[],rawE=[],bans=[],dismissed=[],reports={},myReports=[];
+const isBan=id=>!!id&&bans.includes(id);
+function refilter(){topics=rawT.filter(t=>owner||!isBan(t.by));entries=rawE.filter(e=>owner||!isBan(e.by))}
+const likeCount=id=>Object.entries(likes).reduce((n,[u,a])=>n+(!isBan(u)&&a.includes(id)?1:0),0);
+const myLikes=()=>likes[me]||[];
+const entOf=tid=>entries.filter(e=>e.tid===tid);
+let todayPick=null,notice='';
+function todayTopic(){if(!topics.length)return null;if(todayPick&&todayPick.date===todayStr()){const p=topics.find(t=>t.id===todayPick.tid);if(p)return p}const s=[...topics].sort((a,b)=>a.id<b.id?-1:1);let h=0;for(const c of todayStr())h=(h*31+c.charCodeAt(0))>>>0;return s[h%s.length]}
+let nicks={};
+const nm=id=>!id?'はじめの種':(nicks[id]||'名無しさん')+(id===me?'（あなた）':'');
+const myNick=()=>nicks[me]||'';
+const norm=s=>String(s).normalize('NFKC').replace(/\s/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toLowerCase();
+const dupOf=w=>norm(w)?topics.find(t=>norm(t.word)===norm(w)):null;
+const wid=w=>{let h=5381;for(const c of norm(w))h=((h*33)^c.codePointAt(0))>>>0;return 'w'+h.toString(36)};
+const drafts={};const dr=k=>drafts[k]||(drafts[k]={text:'',ex:'',tags:[]});
+async function resolveNames(){return;if(!user||!user.profiles)return;const ids=[...new Set(entries.map(e=>e.by).concat(topics.map(t=>t.by)))].filter(Boolean);if(!ids.length)return;try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps[id]&&ps[id].name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch)render()}catch(e){}}
+
+/* ---------- 描画 ---------- */
+const FULL=4;let freshPetal=null;
+function bloomSVG(k,fresh){const S=SS[curSeason];if(!k)return '<svg class="bl" viewBox="10 4 40 52" aria-hidden="true"><use href="#bud"/></svg>';
+  const kk=Math.min(k,FULL),shown=kk>=FULL?S.n:Math.max(1,Math.round(kk/FULL*S.n));let g='';
+  for(let i=0;i<shown;i++){const nw=fresh&&i===shown-1;g+=`<path d="${S.p}" transform="rotate(${(360/S.n*i).toFixed(1)})"${nw?' class="newp"':''}/>`}
+  return `<svg class="bl${kk>=FULL?' fullb':''}" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="${S.f}" stroke="${S.s}" stroke-width="2">${g}</g><circle r="${S.cr}" fill="${kk>=FULL?S.c:'#fff'}" stroke="${S.s}" stroke-width="2"/></svg>`}
+let editing=null;
+function editCard(e){return `<li class="editing"><form class="eform" data-eid="${esc(e.id)}" style="display:grid;gap:8px;grid-column:1/-1">
+  <p class="mute" style="margin:0">編集は蕾ひとつにつき1回だけです。保存すると、もう変えられません。</p>
+  <input name="text" maxlength="60" required value="${esc(e.text)}" aria-label="言い換え">
+  <textarea name="ex" rows="2" maxlength="200" placeholder="例文（なくてもOK）" aria-label="例文">${esc(e.ex||'')}</textarea>
+  <div class="bar" style="margin:0">${TAGS.map(g=>`<button type="button" class="chip" data-epick="${g}" aria-pressed="${(e.tags||[]).includes(g)}">${g}</button>`).join('')}</div>
+  <div class="bar" style="margin:0;justify-content:flex-end"><button type="button" data-ecancel="1">やめる</button><button class="pri">保存する</button></div></form></li>`}
+function entCard(e,showTopic){
+  if(editing===e.id)return editCard(e);
+  const liked=myLikes().includes(e.id),sv=saved.includes(e.id),n=likeCount(e.id);
+  const t=showTopic?topics.find(x=>x.id===e.tid):null;
+  return `<li class="${n>=FULL?'full':''}">${t?`<span class="from">「${esc(t.word)}」についた蕾</span>`:''}<div class="tx">${budWin.has(e.id)?'<span class="ichi"><svg aria-hidden="true"><use href="#fl"/></svg>先週の一輪賞</span>':''}${esc(e.text)}</div>
+  <div class="acts"><button data-like="${esc(e.id)}" class="${liked?'on':''}" aria-label="花びらを贈る" aria-pressed="${liked}">${bloomSVG(n,freshPetal===e.id&&liked)}<span>${n}<small>/${FULL}</small></span></button><button data-save="${esc(e.id)}" class="${sv?'on':''}" aria-label="押し花帳" aria-pressed="${sv}">${sv?'★':'☆'}</button></div>
+  ${e.ex?`<div class="ex">${esc(e.ex)}</div>`:''}
+  <div class="meta">${(e.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span><b class="who${winners.has(e.by)?' win':''}">${esc(nm(e.by))}</b>${badge(e.by)}・${ago(e.at||0)}</span>${isBan(e.by)?'<span class="banl">BAN中</span>':''}${e.edited?'<span class="edl">編集済み</span>':''}${e.by===me&&!e.edited?`<button class="edit" data-edit="${esc(e.id)}">編集</button>`:''}${(e.by===me||owner)?`<button class="del" data-del="${esc(e.id)}">削除</button>`:(me?(myReports.includes(e.id)?'<span class="rep done">通報済み</span>':`<button class="rep" data-report="${esc(e.id)}">通報</button>`):'')}</div></li>`;
+}
+const banNote='<p class="notice">このアカウントは持ち主によって投稿が止められています。</p>';
+let blooming=false;const opened=new Set(),formOpen=new Set();let justOpened=null;const TOP=5;
+function entForm(tid){const d=dr(tid),open=formOpen.has(tid)||d.text||d.ex||d.tags.length;
+  return `${isBan(me)?banNote:''}<form class="add compact${open?' open':''}" data-tid="${esc(tid)}"${isBan(me)?' hidden':''} style="margin:0 0 14px">
+    <div class="qrow"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><input name="text" maxlength="60" placeholder="蕾をつける（言い換えを入力）" required aria-label="言い換え" value="${esc(d.text)}"><button class="pri">つける</button></div>
+    <div class="more">${nickRow()}
+    <textarea name="ex" rows="2" maxlength="200" placeholder="例文（なくてもOK）" aria-label="例文">${esc(d.ex)}</textarea>
+    <div class="bar" style="margin:0">${TAGS.map(g=>`<button type="button" class="chip" data-pick="${g}" aria-pressed="${d.tags.includes(g)}">${g}</button>`).join('')}</div></div></form>`}
+function entList(tid){
+  let es=entOf(tid); if(tagF)es=es.filter(e=>(e.tags||[]).includes(tagF));
+  es.sort(sort==='pop'?(a,b)=>likeCount(b.id)-likeCount(a.id)||b.at-a.at:(a,b)=>b.at-a.at);
+  const k=tid+'|'+sort+'|'+(tagF||''),isOpen=opened.has(k),top=isOpen?es:es.slice(0,TOP),rest=es.length-TOP;
+  const anim=justOpened===k;if(anim)justOpened=null;
+  return `${entForm(tid)}<div class="bar"><span class="seg"><button data-sort="pop" aria-pressed="${sort==='pop'}">人気順</button><button data-sort="new" aria-pressed="${sort==='new'}">新着順</button></span></div>
+  <div class="bar">${TAGS.map(g=>`<button class="chip" data-tagf="${g}" aria-pressed="${tagF===g}">${g}</button>`).join('')}</div>
+  <ul class="ent">${top.map((e,i)=>i>=TOP&&anim?entCard(e).replace('<li>',`<li class="bloomin" style="animation-delay:${Math.min(i-TOP,12)*60}ms">`):entCard(e)).join('')||`<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>${tagF?'このニュアンスの蕾はまだありません':'まだ蕾がついていません。最初の蕾をつけてみましょう'}</li>`}</ul>
+  ${!isOpen&&rest>0?`<button class="budbtn" data-openbud="${esc(k)}"><span class="budart" aria-hidden="true"><svg class="b1"><use href="#bud"/></svg><svg class="b2"><use href="#fl"/></svg></span><span>あと${rest}つの蕾<small>押すと見られます</small></span></button>`:''}
+  ${isOpen&&rest>0?`<div class="fdiv" aria-hidden="true"><svg><use href="#sprig"/></svg></div>`:''}`;
+}
+function nickRow(force){if(!force&&myNick())return `<p class="nickp">名前：<b class="who">${esc(myNick())}</b>（変更は「自分の庭」から）</p>`;const v=drafts.__nick!=null?drafts.__nick:myNick();return `<label class="nick">ニックネーム<input name="nick" maxlength="20" placeholder="みんなに表示される名前" value="${esc(v)}" aria-label="ニックネーム"></label>`}
+async function saveNick(v){v=(v||'').trim().slice(0,20);if(!me||v===myNick())return true;const prev=nicks[me];nicks[me]=v;const ok=await write(()=>db.doc('profiles/'+me).set({nick:v}),null,{nonick:true});if(!ok){nicks[me]=prev}else delete drafts.__nick;return ok}
+const WK=7*864e5;
+function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+function award(ws){const by={};for(const e of entries){if(!e.by||!(e.at>=ws&&e.at<ws+WK))continue;const n=likeCount(e.id);const r=by[e.by]||(by[e.by]={id:e.by,n:0,best:null,bn:-1});r.n+=n;if(n>r.bn){r.bn=n;r.best=e}}
+  const rs=Object.values(by).filter(r=>r.n>0).sort((a,b)=>b.n-a.n);if(!rs.length)return [];return rs.filter(r=>r.n===rs[0].n)}
+const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+let frozen={},modLoaded=false;
+function frozenPeople(ws){const f=frozen[ws];return f?f.people.filter(p=>owner||!isBan(p.id)).map(p=>({id:p.id,n:p.n})):null}
+function frozenBuds(ws){const f=frozen[ws];if(!f)return null;return f.buds.map(b=>({e:rawE.find(x=>x.id===b.eid)||{id:b.eid,text:b.text,tid:b.tid,by:b.by,at:ws},n:b.n})).filter(x=>owner||!isBan(x.e.by))}
+const peopleOf=ws=>frozenPeople(ws)||award(ws);
+const budsOf=ws=>frozenBuds(ws)||budAward(ws);
+async function freezeAwards(){if(!owner||!db||!rawE.length||!modLoaded)return;const last=weekStart(Date.now())-WK;let ws=weekStart(Math.min(...rawE.map(e=>e.at||Date.now())));
+  for(;ws<=last;ws+=WK){if(frozen[ws])continue;const ps=award(ws),bs=budAward(ws).slice(0,3);
+    const doc={ws,people:ps.map(r=>({id:r.id,n:r.n})),buds:bs.map(({e,n})=>({eid:e.id,n,text:e.text,tid:e.tid,by:e.by})),at:Date.now()};
+    try{await db.doc('mod/aw-'+ws).set(doc);frozen[ws]=doc}catch(e){break}}}
+function myAwards(){const out=[];if(!me)return out;const last=weekStart(Date.now())-WK;const first=Math.min(...Object.keys(frozen).map(Number),...rawE.filter(e=>e.by===me).map(e=>weekStart(e.at)),last);
+  for(let ws=last;ws>=first;ws-=WK){const p=peopleOf(ws).find(r=>r.id===me);if(p)out.push({ws,k:'花束賞',d:`花びら ${p.n}枚`});
+    for(const {e,n} of budsOf(ws).slice(0,3))if(e.by===me)out.push({ws,k:'一輪賞',d:`「${e.text}」花びら ${n}枚`})}
+  return out}
+function budAward(ws){const es=entries.filter(e=>e.at>=ws&&e.at<ws+WK).map(e=>({e,n:likeCount(e.id)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||a.e.at-b.e.at);return es.length?es.filter(x=>x.n===es[0].n):[]}
+function awardHTML(){
+  const ws=weekStart(Date.now()),last=peopleOf(ws-WK),buds=budsOf(ws-WK);
+  const tw=e=>esc((topics.find(t=>t.id===e.tid)||{}).word||'');
+  return `<details class="award"><summary><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><span>先週の花束賞 ${last.length?last.map(r=>`<b class="who">${esc(nm(r.id))}</b>さん`).join('・'):'なし'}　一輪賞 ${buds.length?`「${esc(buds[0].e.text)}」`:'なし'}</span></summary>
+  <div class="awd">${last.length?`<p>花束賞：${last.map(r=>`${esc(nm(r.id))}さん`).join('・')}（花びら${last[0].n}枚）</p>`:'<p>花束賞：先週は該当なし</p>'}${buds.length?'':'<p>一輪賞：先週は該当なし</p>'}
+  ${buds.slice(0,3).map(({e,n})=>`<p>一輪賞：「${esc(e.text)}」（「${tw(e)}」・${esc(nm(e.by))}さん・花びら${n}枚）</p>`).join('')}
+  <p class="mute">${md(ws-WK)}〜${md(ws-864e5)}につけた蕾が集めた花びらから、そっと選ばれます。</p></div></details>`;
+}
+function vToday(){
+  const t=todayTopic();
+  if(!t)return `<div class="hero"><span class="lab">今日の種</span><div class="word">―</div><p class="mute">種がまだありません。種一覧からまいてみましょう。</p></div>`;
+  return `<div class="hero"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><svg class="bloom2" aria-hidden="true"><use href="#fl"/></svg><span class="stamp" aria-hidden="true">今日</span><span class="lab">今日の種・${todayStr().replace(/-/g,'/')}</span><div class="word">${esc(t.word)}</div><p class="mute">蕾が${entOf(t.id).length}つついています。あなたならどう言い換えますか？</p></div>${awardHTML()}${entList(t.id)}`;
+}
+function stage(n){return n>=6?['s3','花畑']:n>=3?['bud','蕾']:n>=1?['sprout','芽']:['seed','種']}
+let winners=new Set(),budWin=new Set();function calcWinners(){const lw=weekStart(Date.now())-WK;winners=new Set(peopleOf(lw).map(r=>r.id));budWin=new Set(budsOf(lw).slice(0,3).map(x=>x.e.id))}
+const badge=id=>winners.has(id)?'<svg class="wmark" role="img" aria-label="先週の花束賞"><title>先週の花束賞</title><use href="#fl"/></svg>':'';
+function dupHTML(w){const t=dupOf(w);return t?`「${esc(t.word)}」はもう種としてまかれています。<button type="button" class="link" data-topic="${esc(t.id)}">その種を見る</button>`:''}
+const CATS=['動き','感情','表情','情景','物','概念','音・声','その他'];
+let catF=null;
+const catOf=t=>CATS.includes(t.cat)?t.cat:'その他';
+function myStats(){const mine=rawE.filter(e=>e.by===me);const flowers=mine.reduce((n,e)=>n+likeCount(e.id),0);
+  const days=new Set(mine.map(e=>{const d=new Date(e.at);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}));
+  const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  let cur=0;const d=new Date();if(!days.has(key(d)))d.setDate(d.getDate()-1);while(days.has(key(d))){cur++;d.setDate(d.getDate()-1)}
+  let best=0,run=0,prev=null;for(const k of [...days].sort()){const t=new Date(k+'T00:00:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t}
+  return {mine,flowers,cur,best,todayDone:days.has(key(new Date()))}}
+let gsub='mine';
+function vGarden(){
+  if(!me)return '<div class="notice" style="display:grid;gap:10px"><span>Googleでログインすると、自分の庭が見られます。蕾をつけたり、花びらを贈ったりもできるようになります。</span><button class="pri" data-login="1">Googleでログイン</button></div>';
+  const s=myStats(),es=[...s.mine].sort((a,b)=>b.at-a.at);
+  return `<div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div><h2 style="font:700 22px 'Shippori Mincho',serif;margin:0 0 2px;letter-spacing:.1em"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>自分の庭</h2><p class="mute" style="margin:0">つけた蕾と押し花、集まった花びらの記録です。</p></div></div>
+  <div class="gstats"><div><b>${s.flowers}</b><span>もらった花びら</span></div><div><b>${s.mine.length}</b><span>つけた蕾</span></div><div><b>${s.mine.filter(e=>likeCount(e.id)>=FULL).length}</b><span>満開になった蕾</span></div><div><b>${s.cur}<small style="font-size:14px">日</small></b><span>連続記録（最長${s.best}日）</span></div></div>
+  ${(()=>{const aw=myAwards();return `<div class="medals"><div class="lab2">受賞の記録</div>${aw.length?aw.map(a=>`<div class="medal"><svg aria-hidden="true"><use href="#fl"/></svg><div><b>${a.k}</b><span>${md(a.ws)}〜${md(a.ws+WK-864e5)}・${esc(a.d)}</span></div></div>`).join(''):'<p class="mute" style="margin:4px 0 0">まだ受賞はありません。花束賞や一輪賞をとると、ここに証が残ります。</p>'}</div>`})()}
+  ${s.cur&&!s.todayDone?'<p class="mute" style="margin:-6px 0 12px;text-align:center">今日も蕾をつけると、記録がつながります。</p>':''}
+  <details class="nickd"${myNick()?'':' open'}><summary>ニックネーム${myNick()?'：<b class="who">'+esc(myNick())+'</b>（変える）':'を決める'}</summary><form class="add" id="nickF" style="margin:8px 0 0">${nickRow(true)}<button class="pri">保存する</button><p class="mute" style="margin:0">つけた蕾や種に表示される名前です。Googleアカウントの名前は表示されません。</p></form></details>
+  <div class="bar" style="margin:16px 0 12px"><span class="seg"><button data-gsub="mine" aria-pressed="${gsub==='mine'}">つけた蕾 ${s.mine.length}</button><button data-gsub="saved" aria-pressed="${gsub==='saved'}">押し花帳 ${saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean).length}</button></span></div>
+  ${gsub==='saved'?`<p class="mute" style="margin:0 0 10px">☆を押した蕾が、押し花になってここに挟まれます。あなただけに見えます。</p><ul class="ent">${saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean).map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ押し花はありません</li>'}`:`<ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ蕾をつけていません</li>'}`}
+  </ul><p class="mute" style="margin:24px 0 0;font-size:12px;text-align:center">あなたのID：<span style="user-select:all">${esc(me)}</span>　<button class="link" data-logout="1">ログアウト</button></p><ul></ul>`;
+}
+function hotSeeds(){const since=Date.now()-WK;const m={};
+  for(const e of entries){if(!(e.at>=since))continue;const r=m[e.tid]||(m[e.tid]={n:0,u:new Set(),p:0});r.n++;r.u.add(e.by);r.p+=likeCount(e.id)}
+  return Object.entries(m).map(([tid,r])=>({t:topics.find(x=>x.id===tid),n:r.n,u:r.u.size,p:r.p,s:r.n*2+r.u.size*3+r.p})).filter(x=>x.t).sort((a,b)=>b.s-a.s).slice(0,6)}
+function hotHTML(){const hs=hotSeeds();if(!hs.length)return '';
+  return `<section class="hot"><div class="hoth"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><b>にぎわっている種</b><span class="mute">この7日間で、たくさん蕾がついた種</span></div>
+  <div class="hrow">${hs.map(x=>{const [s]=stage(entOf(x.t.id).length);return `<button data-topic="${esc(x.t.id)}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(x.t.word)}</b><span>蕾${x.n}つ・${x.u}人</span><span>花びら${x.p}枚</span></button>`}).join('')}</div></section>`}
+function vList(){
+  const q=listQ.trim(); let ts=[...topics].sort((a,b)=>b.at-a.at); if(q)ts=ts.filter(t=>t.word.includes(q)); if(catF)ts=ts.filter(t=>catOf(t)===catF);
+  return `${hotHTML()}${isBan(me)?banNote:''}<form class="add" id="topicF" style="margin-top:0"${isBan(me)?' hidden':''}><h3><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>種をまく</h3>${nickRow()}<input name="word" maxlength="30" placeholder="言い換えたい言葉（例：笑う）" required aria-label="お題の言葉" value="${esc(dr('__topic').text)}"><div class="cats" role="group" aria-label="分類">${CATS.map(c=>`<button type="button" class="chip" data-tcat="${c}" aria-pressed="${(dr('__topic').cat||'その他')===c}">${c}</button>`).join('')}</div><p class="dup" id="dupMsg" aria-live="polite">${dupHTML(dr('__topic').text)}</p><button class="pri" id="topicBtn"${dupOf(dr('__topic').text)?' disabled':''}>まく</button></form>
+  <div class="bar cats">${['すべて',...CATS].map(c=>`<button class="chip" data-catf="${c}" aria-pressed="${(catF||'すべて')===c}">${c}</button>`).join('')}</div>
+  <div class="bar"><input id="listQ" placeholder="種を探す" value="${esc(q)}" aria-label="種を探す"></div>
+  <div class="fdiv" aria-hidden="true" style="margin:14px 0 0"><svg><use href="#sprig"/></svg></div><div class="topics">${ts.map(t=>`${(()=>{const n=entOf(t.id).length,[s,l]=stage(n);return `<button data-topic="${esc(t.id)}" class="st-${s}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(t.word)}</b><span>${l}・蕾${n}つ</span><span class="catl">${catOf(t)}</span></button>`})()}`).join('')||'<p class="empty" style="grid-column:1/-1"><svg aria-hidden="true"><use href="#fl"/></svg>見つかりません</p>'}</div>`;
+}
+function vSaved(){
+  const es=saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean);
+  return `<div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div><h2 style="font:700 22px 'Shippori Mincho',serif;margin:0 0 2px;letter-spacing:.1em">${'<svg class="ic" aria-hidden="true"><use href="#fl"/></svg>'}押し花帳</h2><p class="mute" style="margin:0">☆を押した蕾が、押し花になってここに挟まれます。あなただけに見えます。</p></div></div><ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ押し花はありません</li>'}</ul>`;
+}
+function vTopic(){
+  const t=topics.find(x=>x.id===topicId); if(!t)return '<p class="empty">種が見つかりません</p>';
+  return `<button class="back" data-go="list">← 種一覧</button><div class="hero"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><svg class="bloom2" aria-hidden="true"><use href="#fl"/></svg><span class="lab">種・${t.by?esc(nm(t.by))+'がまきました':'はじめからある種'}</span><div class="word">${esc(t.word)}</div><p class="mute">蕾${entOf(t.id).length}つ・分類：${catOf(t)}</p>${(owner||t.by===me)?`<div class="cats" style="margin-top:8px">${CATS.map(c=>`<button class="chip" data-setcat="${c}" aria-pressed="${catOf(t)===c}">${c}</button>`).join('')}</div>`:''}</div>${entList(t.id)}${(owner||(t.by===me&&!entOf(t.id).length))?`<p style="text-align:right"><button class="del" data-deltopic="${esc(t.id)}">この種を削除${entOf(t.id).length?`（ついた蕾${entOf(t.id).length}つも消えます）`:''}</button></p>`:''}`;
+}
+function render(){calcWinners();
+  const a=document.activeElement; const keep=a&&a.closest&&a.closest('form')?null:1;
+  if(!keep)return; // 入力中は描き直さない
+  for(const v of ['today','list','saved','garden','topic'])$('#v-'+v).hidden=v!==view;
+  $('#tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===(view==='topic'?'list':view)));
+  const html={today:vToday,list:vList,saved:vSaved,garden:vGarden,topic:vTopic}[view]();
+  $('#v-'+view).innerHTML=html;
+}
+let pending=false;function soon(){if(pending||blooming)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+function forceRender(){const a=document.activeElement;if(a&&a.blur)a.blur();render()}
+
+/* ---------- 操作 ---------- */
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function askLogin(){toast('Googleでログインすると参加できます');openLogin()}
+function askNick(){const d=$('#nickDlg');d.querySelector('input').value=drafts.__nick||'';try{d.showModal()}catch(e){d.setAttribute('open','')}}
+async function write(fn,ok,opt){if(!me){askLogin();return false}if(!(opt&&opt.nonick)&&!myNick()){askNick();return false}
+  try{await fn();if(ok)toast(ok);return true}catch(e){toast(isBan(me)?'このアカウントは投稿が止められています':'うまく保存できませんでした。時間をおいてもう一度お試しください');return false}}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.closest('#tabs')){view=b.dataset.v;tagF=null;forceRender();scrollTo(0,0);return}
+  if(b.dataset.go){view=b.dataset.go;forceRender();return}
+  if(b.dataset.topic){if(b.closest('#topicF')){delete drafts.__topic}topicId=b.dataset.topic;view='topic';tagF=null;forceRender();scrollTo(0,0);return}
+  if(b.dataset.tcat){dr('__topic').cat=b.dataset.tcat;b.parentElement.querySelectorAll('[data-tcat]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.dataset.catf){catF=b.dataset.catf==='すべて'?null:b.dataset.catf;forceRender();return}
+  if(b.dataset.setcat){const t=rawT.find(x=>x.id===topicId);if(t)await write(()=>db.doc('topics/'+t.id).set({...Object.fromEntries(Object.entries(t).filter(([k])=>k!=='id')),cat:b.dataset.setcat}),'分類を変えました');return}
+  if(b.dataset.login){openLogin();return}
+  if(b.dataset.logout){auth.signOut();return}
+  if(b.dataset.gsub){gsub=b.dataset.gsub;forceRender();return}
+  if(b.dataset.openbud){if(blooming)return;const k=b.dataset.openbud;b.classList.add('blooming');blooming=true;const go=()=>{blooming=false;opened.add(k);justOpened=k;forceRender()};if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else setTimeout(go,700);return}
+  if(b.dataset.edit){editing=b.dataset.edit;forceRender();const f=document.querySelector('.eform input');if(f)f.focus();return}
+  if(b.dataset.ecancel){editing=null;forceRender();return}
+  if(b.dataset.epick){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+  if(b.dataset.sort){sort=b.dataset.sort;forceRender();return}
+  if(b.dataset.tagf){tagF=tagF===b.dataset.tagf?null:b.dataset.tagf;forceRender();return}
+  if(b.dataset.pick){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const f=b.closest('form');if(f&&f.dataset.tid){const d=dr(f.dataset.tid);d.tags=on?d.tags.concat(b.dataset.pick):d.tags.filter(x=>x!==b.dataset.pick)}return}
+  if(b.dataset.like){if(!me){askLogin();return}if(!myNick()){askNick();return}const id=b.dataset.like;const cur=myLikes();const next=cur.includes(id)?cur.filter(x=>x!==id):cur.concat(id);freshPetal=next.includes(id)?id:null;const prev=likes[me];likes[me]=next;forceRender();
+    if(!await write(()=>db.doc('likes/'+me).set({ids:next}))){likes[me]=prev;forceRender()}return}
+  if(b.dataset.save){if(!me){askLogin();return}if(!myNick()){askNick();return}const id=b.dataset.save;const prev=saved;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);forceRender();
+    if(!await write(()=>db.doc('users/'+me+'/data/saves').set({ids:saved}),saved.includes(id)?'押し花帳に挟みました':'押し花帳から外しました')){saved=prev;forceRender()}return}
+  if(b.dataset.del){const id=b.dataset.del;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.textContent='もう一度押すと削除';setTimeout(()=>{b.dataset.sure='';b.classList.remove('sure');b.textContent='削除'},4000);return}
+    await write(()=>db.doc('entries/'+id).delete(),'削除しました');return}
+  if(b.dataset.deltopic){const id=b.dataset.deltopic;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.textContent='もう一度押すと削除';return}
+    b.disabled=true;const es=rawE.filter(e=>e.tid===id);let ok=true;for(const e of es){if(!await write(()=>db.doc('entries/'+e.id).delete())){ok=false;break}}
+    if(ok&&await write(()=>db.doc('topics/'+id).delete(),'種を削除しました')){view='list';forceRender()}return}
+  if(b.dataset.report){const id=b.dataset.report;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.textContent='もう一度押すと通報';setTimeout(()=>{b.dataset.sure='';b.classList.remove('sure');b.textContent='通報'},4000);return}
+    const next=myReports.concat(id);if(await write(()=>db.doc('reports/'+me).set({ids:next}),'持ち主に知らせました')){myReports=next;forceRender()}return}
+  if(b.dataset.mod){await modAct(b.dataset.mod,b.dataset.id,b);return}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.classList.contains('eform')){const id=f.dataset.eid,cur=rawE.find(x=>x.id===id);if(!cur||cur.by!==me||cur.edited)return;const text=f.text.value.trim();if(!text)return;
+    const tags=[...f.querySelectorAll('[data-epick][aria-pressed=true]')].map(x=>x.dataset.epick);const {id:_,...rest}=cur;
+    if(await write(()=>db.doc('entries/'+id).set({...rest,text,ex:f.ex.value.trim(),tags,edited:true,editedAt:Date.now()}),'編集しました')){editing=null;forceRender()}return}
+  if(f.id==='nickF'){if(await saveNick(f.nick.value)){toast('ニックネームを保存しました');forceRender()}return}
+  if(f.nick&&!(await saveNick(f.nick.value)))return;
+  if(f.id==='topicF'){const w=f.word.value.trim();if(!w)return;const d=dupOf(w);if(d){toast('「'+d.word+'」はもう種としてまかれています');return}
+    const id=wid(w);if(await write(()=>db.doc('topics/'+id).set({word:w,by:me,at:Date.now(),cat:dr('__topic').cat||'その他'}),'種をまきました')){f.reset();delete drafts.__topic;topicId=id;view='topic';setTimeout(forceRender,50)}return}
+  if(f.classList.contains('add')&&f.dataset.tid){const text=f.text.value.trim();if(!text)return;
+    const tags=[...f.querySelectorAll('[data-pick][aria-pressed=true]')].map(x=>x.dataset.pick);
+    const btn=f.querySelector('.pri');btn.disabled=true;
+    if(await write(()=>db.doc('entries/'+nid()).set({tid:f.dataset.tid,text,ex:f.ex.value.trim(),tags,by:me,at:Date.now()}),'蕾がつきました')){f.reset();delete drafts[f.dataset.tid];formOpen.delete(f.dataset.tid);forceRender()}
+    btn.disabled=false}
+});
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form');if(f&&e.target.name==='nick'){drafts.__nick=e.target.value;return}if(f){if(f.id==='topicF'){dr('__topic').text=e.target.value;const m=$('#dupMsg');if(m)m.innerHTML=dupHTML(e.target.value);const bt=$('#topicBtn');if(bt)bt.disabled=!!dupOf(e.target.value)}else if(f.dataset.tid){const d=dr(f.dataset.tid);if(e.target.name==='text')d.text=e.target.value;if(e.target.name==='ex')d.ex=e.target.value}}if(e.target.id==='listQ'){listQ=e.target.value;const pos=e.target.selectionStart;$('#v-list').innerHTML=vList();const i=$('#listQ');i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener('focusin',e=>{const f=e.target.closest&&e.target.closest('form.compact');if(f&&!f.classList.contains('open')){f.classList.add('open');formOpen.add(f.dataset.tid)}});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('form')))soon()},0));
+
+function showBand(){const b=$('#band');b.hidden=!notice;b.innerHTML=notice?`<svg aria-hidden="true"><use href="#fl"/></svg>${esc(notice)}`:''}
+document.addEventListener('submit',async e=>{if(e.target.id!=='noticeF')return;e.preventDefault();e.stopImmediatePropagation();const v=e.target.t.value.trim().slice(0,60);if(await write(()=>db.doc('mod/notice').set({text:v}),v?'お知らせを出しました':'お知らせを消しました')){notice=v;showBand()}},true);
+const GK='hanataba-guide-v1';
+function showGuide(v){const g=$('#guide');g.hidden=!v;if(v)$('#gfl').innerHTML=bloomSVG(3)}
+try{if(!localStorage.getItem(GK))showGuide(true)}catch(e){showGuide(true)}
+$('#guideOk').addEventListener('click',()=>{showGuide(false);try{localStorage.setItem(GK,'1')}catch(e){}});
+$('#helpBtn').addEventListener('click',()=>{const g=$('#guide');showGuide(g.hidden);if(!g.hidden)g.scrollIntoView({block:'start'})});
+/* ---------- 見本（持ち主だけ） ---------- */
+function reportList(){const c={};for(const [u,ids] of Object.entries(reports)){if(isBan(u))continue;for(const id of ids){if(dismissed.includes(id))continue;c[id]=(c[id]||0)+1}}
+  return Object.entries(c).map(([id,n])=>({e:rawE.find(x=>x.id===id),n})).filter(x=>x.e).sort((a,b)=>b.n-a.n)}
+function members(){const s=new Set();rawE.forEach(e=>e.by&&s.add(e.by));rawT.forEach(t=>t.by&&s.add(t.by));Object.keys(nicks).forEach(k=>s.add(k));Object.keys(likes).forEach(k=>s.add(k));bans.forEach(k=>s.add(k));s.delete(me);return [...s]}
+function admMod(){
+  const rl=reportList();
+  $('#admR').innerHTML=rl.length?rl.map(({e,n})=>{const t=rawT.find(x=>x.id===e.tid);return `<div class="mrow"><div><b>${esc(e.text)}</b><div class="mute">「${esc(t?t.word:'')}」・${esc(nm(e.by))}・通報${n}件</div></div><div class="mbtn"><button data-mod="delE" data-id="${esc(e.id)}">削除</button><button data-mod="ok" data-id="${esc(e.id)}">問題なし</button>${isBan(e.by)?'':`<button data-mod="ban" data-id="${esc(e.by)}">投稿者をBAN</button>`}</div></div>`}).join(''):'<p class="mute" style="margin:0">いまは通報はありません。</p>';
+  const ms=members();
+  $('#admM').innerHTML=ms.length?ms.map(id=>{const n=rawE.filter(e=>e.by===id).length;return `<div class="mrow"><div><b class="${isBan(id)?'bann':''}">${esc(nm(id))}</b>${isBan(id)?'<span class="banl">BAN中</span>':''}<div class="mute">${nicks[id]?'ニックネーム・':''}蕾${n}つ</div></div><div class="mbtn">${nicks[id]?`<button data-mod="resetNick" data-id="${esc(id)}">名前をリセット</button>`:''}${isBan(id)?`<button data-mod="unban" data-id="${esc(id)}">BANを解除</button>`:`<button class="danger" data-mod="ban" data-id="${esc(id)}">BAN</button>`}</div></div>`}).join(''):'<p class="mute" style="margin:0">まだほかのメンバーはいません。</p>';
+}
+async function modAct(act,id,b){
+  if(['delE','ban','resetNick'].includes(act)&&b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.dataset.t=b.textContent;b.textContent='もう一度押す';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.classList.remove('sure');b.textContent=b.dataset.t}},4000);return}
+  if(act==='delE')await write(()=>db.doc('entries/'+id).delete(),'削除しました');
+  if(act==='ok'){const next=dismissed.concat(id);if(await write(()=>db.doc('mod/dismissed').set({ids:next}),'問題なしにしました'))dismissed=next}
+  if(act==='ban'){const next=[...new Set(bans.concat(id))];if(await write(()=>db.doc('mod/bans').set({ids:next}),'BANしました。投稿がみんなの画面から隠れます'))bans=next}
+  if(act==='unban'){const next=bans.filter(x=>x!==id);if(await write(()=>db.doc('mod/bans').set({ids:next}),'BANを解除しました'))bans=next}
+  if(act==='resetNick')await write(()=>db.doc('profiles/'+id).delete(),'名前をリセットしました');
+  refilter();admMod();forceRender();
+}
+function admToday(){const t=todayTopic();const fixed=todayPick&&todayPick.date===todayStr()&&t&&t.id===todayPick.tid;
+  $('#admT').innerHTML=`<p style="margin:0 0 6px">いま：<b>${t?esc(t.word):'―'}</b><span class="mute">（${fixed?'あなたが決めた種':'自動で選ばれた種'}）</span></p>
+  <div class="bar" style="margin:0 0 6px"><button data-today="rand">ランダムに選び直す</button>${fixed?'<button data-today="auto">自動に戻す</button>':''}</div>
+  <div class="cats">${[...topics].sort((a,b)=>a.word.localeCompare(b.word,'ja')).map(x=>`<button class="chip" data-today="${esc(x.id)}" aria-pressed="${t&&t.id===x.id}">${esc(x.word)}</button>`).join('')}</div>
+  <p class="mute" style="margin:6px 0 0;font-size:12px">決めた種は今日だけ有効です。明日はまた自動で選ばれます。</p>`;
+  const f=$('#noticeF');if(f&&document.activeElement!==f.t)f.t.value=notice;}
+function admUI(){admMod();admToday();
+  $('#admS').innerHTML=Object.entries(SS).map(([k,s])=>`<button class="chip" data-season="${k}" aria-pressed="${curSeason===k}">${s.name}${k===realSeason?'（今月）':''}</button>`).join('');
+  $('#admW').innerHTML=`<p class="mute" style="margin:4px 0 8px">先週の花束賞をとった人は、一週間のあいだ名前がその月の花の色になり、横にこの印がつきます。</p>
+  <ul class="ent"><li><div class="tx">頬をゆるめる</div><div class="acts"><button tabindex="-1" data-x="1" style="display:flex;align-items:center;gap:6px">${bloomSVG(4)}<span>12</span></button></div><div class="meta"><span class="tag">静か</span><span><b class="who win">みどり</b><svg class="wmark" aria-hidden="true"><use href="#fl"/></svg>・2時間前</span></div></li></ul>
+  <div class="wbig"><svg aria-hidden="true"><use href="#fl"/></svg><span>拡大するとこんな花です</span></div>
+  <p class="mute" style="margin:6px 0 0;font-size:12px">見本の名前と投稿は例です。</p>`;
+  $('#admG').innerHTML=[['seed','種','蕾0'],['sprout','芽','蕾1〜2'],['bud','蕾','蕾3〜5'],['s3','花畑','蕾6〜']].map(([s,l,n])=>`<div><svg aria-hidden="true"><use href="#${s}"/></svg>${l}<br>${n}</div>`).join('');
+  $('#admP').innerHTML=`${[0,1,2,3,4].map(k=>`<div>${bloomSVG(k).replace('class="bl','style="width:100%;height:44px" class="bl')}${k}枚${k>=FULL?'・満開':''}</div>`).join('')}`;
+}
+$('#admBtn').addEventListener('click',()=>{const a=$('#adm');a.hidden=!a.hidden;$('#admBtn').setAttribute('aria-expanded',!a.hidden);if(!a.hidden)admUI()});
+$('#admX').addEventListener('click',()=>{$('#adm').hidden=true;$('#admBtn').setAttribute('aria-expanded','false')});
+$('#adm').addEventListener('click',async e=>{const tb=e.target.closest('[data-today]');if(tb){e.stopPropagation();let tid=tb.dataset.today;
+    if(tid==='auto'){if(await write(()=>db.doc('mod/today').set({date:'',tid:''}),'自動に戻しました'))todayPick=null}
+    else{if(tid==='rand'){const cur=todayTopic();const pool=topics.filter(t=>!cur||t.id!==cur.id);if(!pool.length)return;tid=pool[Math.floor(Math.random()*pool.length)].id}
+      const v={date:todayStr(),tid};if(await write(()=>db.doc('mod/today').set(v),'今日の種を決めました'))todayPick=v}
+    admToday();forceRender();return}
+  if(e.target.id==='noticeClr'){if(await write(()=>db.doc('mod/notice').set({text:''}),'お知らせを消しました')){notice='';showBand();admToday()}return}const b=e.target.closest('[data-season]');if(!b)return;e.stopPropagation();applySeason(b.dataset.season);admUI();forceRender()});
+
+/* ---------- 起動（Firebase） ---------- */
+const FB_CONFIG={apiKey:"AIzaSyCsHh3sfkOE6VoYUeJXRzYV0i4GoezrkxU",authDomain:"kotonohanotaba.firebaseapp.com",projectId:"kotonohanotaba",storageBucket:"kotonohanotaba.firebasestorage.app",messagingSenderId:"646455475184",appId:"1:646455475184:web:715aa0c22a18e5c435bb35",measurementId:"G-NHYX148ECG"};
+let fs=null,auth=null;
+const wrapQ=s=>({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:s.metadata});
+const wrapD=s=>({exists:s.exists,data:()=>s.data()||{}});
+function openLogin(){if(!auth)return;const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(err=>{if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(p);else if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('ログインできませんでした')})}
+$('#loginBtn').addEventListener('click',openLogin);
+$('#nickCancel').addEventListener('click',()=>$('#nickDlg').close());
+$('#nickDF').addEventListener('submit',async e=>{e.preventDefault();const v=e.target.nick.value.trim();if(!v)return;if(await saveNick(v)){$('#nickDlg').close();toast('ニックネームを決めました。もう一度どうぞ');forceRender()}});
+render();
+const timer=setTimeout(()=>{if(!rawT.length)note('読み込みに時間がかかっています。通信環境を確かめて、ページを開き直してください。')},10000);
+let userSubs=[];let topicsServer=false;
+async function seedIfEmpty(){if(!owner||!topicsServer||rawT.length)return;const W=[['好き','感情'],['転ぶ','動き'],['嬉しい','感情'],['歩く','動き'],['見る','動き'],['悲しい','感情'],['怒る','感情'],['目を輝かせる','表情'],['驚く','感情'],['走る','動き'],['笑う','表情']];
+  const now=Date.now();for(let i=0;i<W.length;i++){try{await db.doc('topics/s'+String(11-i).padStart(2,'0')).set({word:W[i][0],by:'',at:now-i*1000,cat:W[i][1]})}catch(e){}}}
+try{
+  firebase.initializeApp(FB_CONFIG);fs=firebase.firestore();auth=firebase.auth();
+  db={collection:p=>({onSnapshot:(f,e)=>fs.collection(p).onSnapshot(s=>f(wrapQ(s)),e||(()=>{}))}),
+      doc:p=>({set:v=>fs.doc(p).set(v),delete:()=>fs.doc(p).delete(),get:()=>fs.doc(p).get().then(wrapD),onSnapshot:(f,e)=>fs.doc(p).onSnapshot(s=>f(wrapD(s)),e||(()=>{}))})};
+  let got=0;const done=()=>{if(++got>=3){clearTimeout(timer);note('');if(got===3)setTimeout(freezeAwards,1500)}};
+  db.collection('topics').onSnapshot(s=>{rawT=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache)topicsServer=true;refilter();done();soon();seedIfEmpty()},()=>{clearTimeout(timer);note('種を読み込めませんでした。')});
+  db.collection('entries').onSnapshot(s=>{rawE=s.docs.map(x=>({id:x.id,...x.data()}));refilter();done();soon();if(!$('#adm').hidden)admMod()});
+  db.doc('mod/bans').onSnapshot(s=>{bans=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];refilter();soon()});
+  db.collection('mod').onSnapshot(s=>{const o={};s.docs.forEach(x=>{if(!x.id.startsWith('aw-'))return;const v=x.data();if(v&&Array.isArray(v.people)&&Array.isArray(v.buds))o[+x.id.slice(3)]=v});frozen=o;modLoaded=true;soon()});
+  db.doc('mod/notice').onSnapshot(s=>{notice=s.exists&&typeof s.data().text==='string'?s.data().text.slice(0,60):'';showBand()});
+  db.doc('mod/today').onSnapshot(s=>{todayPick=s.exists&&s.data().date?{date:s.data().date,tid:s.data().tid}:null;soon();if(!$('#adm').hidden)admToday()});
+  db.doc('mod/dismissed').onSnapshot(s=>{dismissed=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];if(!$('#adm').hidden)admMod()});
+  db.collection('profiles').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.nick==='string'&&v.nick.trim())o[x.id]=v.nick.trim().slice(0,20)});nicks=o;soon()});
+  db.collection('likes').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();o[x.id]=Array.isArray(v.ids)?v.ids:[]});likes=o;done();soon()});
+  auth.onAuthStateChanged(async u=>{
+    userSubs.forEach(f=>{try{f()}catch(e){}});userSubs=[];
+    me=u?u.uid:null;owner=false;saved=[];myReports=[];reports={};
+    $('#loginBtn').hidden=!!u;$('#admBtn').hidden=true;
+    if(u){
+      try{await fs.doc('admin/check').get();owner=true}catch(e){owner=false}
+      if(owner){$('#admBtn').hidden=false;userSubs.push(fs.collection('reports').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();o[x.id]=Array.isArray(v.ids)?v.ids:[]});reports=o;if(o[me])myReports=o[me];const n=reportList().length;$('#admBtn').textContent=n?`管理・見本（通報${n}）`:'管理・見本';if(!$('#adm').hidden)admMod()},()=>{}));seedIfEmpty();setTimeout(freezeAwards,2500)}
+      else userSubs.push(fs.doc('reports/'+me).onSnapshot(s=>{myReports=s.exists&&Array.isArray((s.data()||{}).ids)?[...s.data().ids]:[];soon()},()=>{}));
+      userSubs.push(fs.doc('users/'+me+'/data/saves').onSnapshot(s=>{saved=s.exists&&Array.isArray((s.data()||{}).ids)?[...s.data().ids]:[];soon()},()=>{}));
+      refilter();
+      setTimeout(()=>{if(me&&!myNick())askNick()},1200);
+    }else{refilter()}
+    forceRender();
+  });
+}catch(e){clearTimeout(timer);note('読み込めませんでした。ページを開き直してください。')}
+}
+</script>
+</body>
+</html>
