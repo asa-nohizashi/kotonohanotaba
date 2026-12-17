@@ -142,6 +142,7 @@ main{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 60px}
 .edit+.del{margin-left:0}
 .edl{font-size:11px;color:var(--mute)}
 .acts button[data-like]{display:flex;align-items:center;gap:6px;padding:0 10px 0 6px}
+.mank{font-size:13px;color:var(--hanaInk);font-weight:700}
 .acts button[data-like] small{font-size:10px;color:var(--mute);margin-left:1px}
 .bl{width:30px;height:30px;flex:none;overflow:visible}
 .bl.fullb{filter:drop-shadow(0 0 3px var(--hana2))}
@@ -330,7 +331,7 @@ function entCard(e,showTopic){
   const liked=myLikes().includes(e.id),sv=saved.includes(e.id),n=likeCount(e.id);
   const t=showTopic?topics.find(x=>x.id===e.tid):null;
   return `<li class="${n>=FULL?'full':''}">${t?`<span class="from">「${esc(t.word)}」についた蕾</span>`:''}<div class="tx">${budWin.has(e.id)?'<span class="ichi"><svg aria-hidden="true"><use href="#fl"/></svg>先週の一輪賞</span>':''}${esc(e.text)}</div>
-  <div class="acts"><button data-like="${esc(e.id)}" class="${liked?'on':''}" aria-label="花びらを贈る" aria-pressed="${liked}">${bloomSVG(n,freshPetal===e.id&&liked)}<span>${n}<small>/${FULL}</small></span></button><button data-save="${esc(e.id)}" class="${sv?'on':''}" aria-label="押し花帳" aria-pressed="${sv}">${sv?'★':'☆'}</button></div>
+  <div class="acts"><button data-like="${esc(e.id)}" class="${liked?'on':''}" aria-label="花びらを贈る" aria-pressed="${liked}">${bloomSVG(n,freshPetal===e.id&&liked)}<span>${n>=FULL?`<b class="mank">満開</b><small>・${n}枚</small>`:`${n}<small>/${FULL}</small>`}</span></button><button data-save="${esc(e.id)}" class="${sv?'on':''}" aria-label="押し花帳" aria-pressed="${sv}">${sv?'★':'☆'}</button></div>
   ${e.ex?`<div class="ex">${esc(e.ex)}</div>`:''}
   <div class="meta">${(e.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span><b class="who${winners.has(e.by)?' win':''}">${esc(nm(e.by))}</b>${badge(e.by)}・${ago(e.at||0)}</span>${isBan(e.by)?'<span class="banl">BAN中</span>':''}${e.edited?'<span class="edl">編集済み</span>':''}${e.by===me&&!e.edited?`<button class="edit" data-edit="${esc(e.id)}">編集</button>`:''}${(e.by===me||owner)?`<button class="del" data-del="${esc(e.id)}">削除</button>`:(me?(myReports.includes(e.id)?'<span class="rep done">通報済み</span>':`<button class="rep" data-report="${esc(e.id)}">通報</button>`):'')}</div></li>`;
 }
