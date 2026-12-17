@@ -5,6 +5,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>言の花の束</title>
+<meta name="claude:search" content="言葉の言い換えをみんなで集める共有サイト「言の花の束」。お題の言葉を種、言い換えを蕾として投稿し、花びらや葉っぱの葉書でほめ合う。季節の花で彩られた白い紙面の明朝体デザインで、類語辞典や語彙ノートのように使える。">
 <meta name="description" content="言の花の束（ことのはのたば）。お題の言葉を種としてまき、仲間それぞれの言い換えを蕾としてつけていく共有の言い換え帳。花びら（いいね）が4枚集まると蕾が満開になる。お題の言葉に対して言い換えと例文を投稿し、明るい・不穏・切ないなどのニュアンスで絞り込み、いいねで人気順に並べられる。毎日の今日のお題と、気に入った言い換えを取っておくマイ保存がある。週ごとに花びらを多く集めた人を花束賞として表彰する。小説やシナリオを書く人向けの類語辞典・語彙ノートのような場所。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -29,7 +30,6 @@ input,textarea{font-size:16px;border:1px solid var(--line);border-radius:4px;bac
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-
 <style>
 header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
 header .in{max-width:900px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:10px}
@@ -55,23 +55,6 @@ nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--i
 <path d="M34 42c-2-10 6-16 14-14-1 9-7 14-14 14Z" fill="none" stroke="var(--leaf)" stroke-width="1.3"/><path d="M62 33c0-10 9-14 16-11-2 9-9 12-16 11Z" fill="none" stroke="var(--leaf)" stroke-width="1.3"/>
 <path d="M46 38c4 8 13 9 18 4-5-6-12-7-18-4Z" fill="none" stroke="var(--leaf)" stroke-width="1.3"/>
 <use href="#fl" x="88" y="2" width="30" height="30"/><use href="#fl" x="12" y="30" width="16" height="16"/></symbol></defs></svg>
-<header>
-  <div class="in"><h1><ruby>言<rt>こと</rt>の<rt></rt>花<rt>は</rt>の<rt></rt>束<rt>たば</rt></ruby><span class="season" id="season"></span></h1><button id="loginBtn" hidden>ログイン</button><button id="helpBtn" aria-label="使い方">？</button><svg class="hsprig" aria-hidden="true"><use href="#sprig"/></svg></div>
-  <nav class="tabs" id="tabs"><button data-v="today" aria-selected="true">今日の種</button><button data-v="list">種一覧</button><button data-v="garden">自分の庭</button></nav>
-</header>
-<div id="band" hidden></div>
-<section id="guide" hidden aria-label="はじめての方へ"><div class="gin">
-  <p class="gh">はじめての方へ</p>
-  <ul class="gl">
-    <li><svg aria-hidden="true"><use href="#seed"/></svg><div><b>種</b>言い換えたいお題の言葉です。誰でもまけます。</div></li>
-    <li><svg aria-hidden="true"><use href="#bud"/></svg><div><b>蕾</b>種につける、あなたの言い換えです。例文やニュアンスも添えられます。</div></li>
-    <li><span class="gfl" id="gfl"></span><div><b>花びら</b>いいと思った蕾に贈ります。4枚集まると満開に。</div></li>
-    <li><span class="gstar" aria-hidden="true">☆</span><div><b>押し花帳</b>気に入った蕾をしまっておけます。「自分の庭」から見られます。</div></li>
-  </ul>
-  <p class="mute" style="margin:0 0 6px;font-size:12px">見るだけならログインはいりません。蕾をつけたり花びらを贈ったりするときは、右上の「ログイン」から、Googleかゲストで参加してニックネームを決めてください。</p>
-  <p class="mute" style="margin:0 0 10px;font-size:12px">毎週、花びらを多く集めた人に「花束賞」、多く集めた蕾に「一輪賞」が贈られます。</p>
-  <button class="pri" id="guideOk">はじめる</button></div></section>
-
 <style>
 main{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 60px}
 .hsprig{width:92px;height:46px;flex:none;margin:-4px 0 -8px}
@@ -201,16 +184,6 @@ dialog#nickDlg{border:1px solid var(--ink);padding:18px;background:#fff;color:va
 .seg button{border:0;border-radius:0;min-height:36px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
 </style>
-<main>
-<p class="notice" id="notice">読み込んでいます…</p>
-
-<section id="v-today"></section>
-<section id="v-list" hidden></section>
-<section id="v-saved" hidden></section>
-<section id="v-garden" hidden></section>
-<section id="v-topic" hidden></section>
-</main>
-
 <style>
 .ent{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .ent li{background:var(--paper);border:1px solid var(--line);box-shadow:none;border-radius:4px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
@@ -238,377 +211,817 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 16px;z-index:9;max-width:90vw}
 #toast[hidden]{display:none}
 </style>
+<style>
+/* 公開版で足したもの */
+.lfc{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:1;min-height:26px;padding:3px 9px 3px 6px;border-radius:12px 2px 12px 2px;border:1px solid var(--lfb);background:var(--lfbg);color:var(--lfink);cursor:pointer}
+.lfc svg{width:15px;height:15px;flex:none}
+.lfc.on{background:color-mix(in srgb,var(--lfb) 35%,#fff);border-color:var(--lfink);font-weight:700;box-shadow:inset 0 0 0 .5px var(--lfink)}
+.lfc small{font-size:10px;color:var(--lfink);opacity:.8;margin-left:2px}
+.lfrow{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
+.lfmean{grid-column:1/-1;font-size:12px;color:var(--lfink);min-height:0}
+.lfpick{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1px dashed var(--lfb);background:#fff}
+.lfpick .lfc{justify-content:flex-start;flex-wrap:wrap;min-height:40px;font-size:13px;padding:5px 8px;row-gap:2px;white-space:nowrap}.lfpick .lfc{text-align:left}.lfpick .lfc small{flex-basis:100%;margin-left:18px;white-space:normal;font-size:10px;line-height:1.3}
+.row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row2 button{min-height:32px;font-size:12px;padding:0 10px;border-radius:14px;background:#fff}
+.row2 .hgb{border-color:var(--lfb);color:var(--lfink)}
+.row2 .hgb[aria-expanded=true]{background:var(--lfbg)}
+.row2 .used.on{border-color:var(--hana);color:var(--hanaInk);background:var(--hana2)}
+.row2 .sp{flex:1}
+.shiori{width:22px;height:26px}
+.acts button[data-save]{padding:0 8px}
+.src{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.whob{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
+.whob.win{color:var(--hanaInk)}
+.bdg{display:inline-flex;gap:1px;vertical-align:-3px;margin-left:2px}.bdg svg{width:17px;height:17px}
+.usedn{font-size:12px;color:var(--mute)}
+/* スワイプ */
+.deck{position:relative;touch-action:pan-y}
+.deck .hero{margin-bottom:8px;padding-left:30px;padding-right:30px}
+.deck .arw{position:absolute;top:50%;transform:translateY(-50%);z-index:2;min-height:40px;min-width:32px;padding:0;border:0;background:rgba(255,255,255,.85);font-size:22px;color:var(--mute)}
+.deck .arw.l{left:-4px}.deck .arw.r{right:-4px}
+.deckhint{text-align:center;font-size:11px;color:var(--mute);margin:0 0 12px;letter-spacing:.08em}
+@keyframes slideL{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.sl{animation:slideL .28s ease-out}.sr{animation:slideR .28s ease-out}
+.hero .htool{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.hero .htool button{min-height:32px;font-size:12px;padding:0 10px;border-radius:14px;background:#fff}
+.hero .htool button.on{border-color:var(--hana);background:var(--hana2);color:var(--hanaInk)}
+/* 片付けモード */
+#tidyBand{position:sticky;top:0;z-index:7;background:#b8362a;color:#fff;text-align:center;font-size:13px;padding:7px 10px;letter-spacing:.06em}
+#tidyBand[hidden]{display:none}
+body.tidy .ent li,body.tidy .hero[data-tid],body.tidy .whob,body.tidy .urow{outline:1px dashed #b8362a;outline-offset:2px;cursor:pointer}
+#admBtn{min-height:36px!important;font-size:12px!important;padding:0 10px!important}#tidyBtn{position:fixed;left:auto;right:auto;bottom:14px;margin-left:0;min-height:36px;font-size:12px;padding:0 10px;z-index:8;background:#fff;border:1px solid #b8362a;color:#b8362a;border-radius:2px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+#tidyBtn[aria-pressed=true]{background:#b8362a;color:#fff}
+dialog{border:1px solid var(--ink);padding:18px;background:#fff;color:var(--ink);max-width:min(92vw,520px)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dh{font:800 18px "Shippori Mincho",serif;margin:0 0 8px;display:block}
+.sheetb{display:grid;gap:8px;min-width:min(80vw,340px)}
+.sheetb button.red{border-color:#b8362a;color:#b8362a}
+.sheetb button.redf{background:#b8362a;border-color:#b8362a;color:#fff;font-weight:700}
+/* 人の庭 */
+.pname{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pname b{font:800 26px "Shippori Mincho",serif;letter-spacing:.06em}
+.pname .bdg svg{width:24px;height:24px}
+.pstat{font-size:14px;color:var(--mute);margin:4px 0 0}
+.pseeds{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.pseeds button{min-height:32px;font-size:13px;padding:0 10px}
+.only{font-size:11px;color:var(--mute);display:block}
+/* 届いたもの */
+.inbox{border:1px solid var(--line);padding:10px 14px;margin-bottom:14px}
+.inbox li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.inbox li:last-child{border-bottom:0}
+.inbox ul{list-style:none;margin:6px 0 0;padding:0}
+.inbox svg{width:22px;height:22px}
+/* 検索 */
+.sres h3{font:700 15px "Shippori Mincho",serif;margin:16px 0 6px;letter-spacing:.08em}
+.people{display:flex;gap:6px;flex-wrap:wrap}
+.people button{min-height:36px;font-size:14px}
+/* ユーザー一覧 */
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.urow .mute{grid-column:1/-1}
+.gl2{font-size:11px;border:1px solid var(--line);color:var(--mute);padding:0 5px;margin-left:4px;border-radius:2px}
+.repn{font-size:11px;border:1px solid #b8362a;color:#b8362a;padding:0 5px;margin-left:4px;border-radius:2px}
+
+/* 体験パネル */
+#demoBtn{position:fixed;right:12px;bottom:14px;z-index:8;background:#151515;color:#fff;border:0;border-radius:20px;font-size:12px;min-height:36px;padding:0 14px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+#demo{position:fixed;left:8px;right:8px;bottom:8px;z-index:10;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--ink);padding:14px;max-height:80vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+#demo[hidden],#adm[hidden]{display:none}
+#demo .ah{display:flex;justify-content:space-between;align-items:center}#demo .ah button{border:0;font-size:22px;min-width:44px}
+.mgrid{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.mgrid button{min-height:36px;padding:0;font-size:13px}
+.mgrid button[aria-pressed=true]{background:var(--hana2);border-color:var(--hana);font-weight:700}
+a button{color:inherit}
+body.night main,body.night footer{color:#e9edf4}
+body.night main .mute,body.night footer button,body.night .deckhint,body.night .award,body.night .award .who{color:#b9c2d0}
+body.night main :is(.ent li,.hero,form.add,.medals,.inbox,.gstats div,.nickd,.hk,.guestnote,.notice,.topics button,.hrow button,.pseeds button,.people button,.seg,.chip,.urow){color:#151515}
+body.night main :is(.ent li,.hero,form.add,.medals,.inbox,.gstats div,.nickd,.hk,.guestnote,.notice) .mute{color:var(--mute)}
+body.night .shead{border-color:#b9c2d0}body.night .back,body.night .link{color:#e9edf4}
+body.night main :is(.ent li,.hero,form.add,.medals,.inbox,.hk) .link{color:var(--ai)}
+header,#band{background:var(--paper)!important}
+.kujiwrap{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;margin:22px 0 6px;padding:12px 14px;border:1px dashed var(--hana);background:var(--paper)}
+.kujiwrap b{display:block;font:800 16px "Shippori Mincho",serif}.kujiwrap .mute{font-size:12px}.kujiic{width:64px;height:48px}.kujiwrap .pri{min-height:40px;padding:0 18px}
+.kstage{height:150px;position:relative}
+.kstage svg{position:absolute;left:50%;top:6px;width:96px;height:128px;margin-left:-48px;opacity:0;transform-origin:50% 100%}
+.kstage .g1{animation:gin .35s ease-out both,gout .2s ease-in .45s forwards}
+.kstage .g2{animation:gin .3s ease-out .5s both,gout .2s ease-in .85s forwards}
+.kstage .g3{animation:gin .3s ease-out .9s both,gout .15s ease-in 1.3s forwards}
+.kstage .g4{animation:bloom .45s cubic-bezier(.3,1.6,.5,1) 1.35s both}
+@keyframes gin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes gout{to{opacity:0}}
+@keyframes bloom{from{opacity:0;transform:scale(.5) rotate(-20deg)}to{opacity:1;transform:none}}
+.kres{animation:bloomin .35s ease-out both}
+.kpon{position:absolute;left:calc(50% + 40px);top:24px;font:800 15px "Shippori Mincho",serif;color:var(--hanaInk);animation:bloomin .3s ease-out 1.4s both}
+.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hanaInk);margin-left:5px;vertical-align:3px}
+.newl{font-size:10px;color:#fff;background:var(--hanaInk);padding:0 5px;border-radius:2px;margin-right:4px;vertical-align:1px}
+.hanaC{color:var(--hanaT);transition:color .4s}
+.ent li.full .tx{background:linear-gradient(90deg,#151515 0%,#151515 15%,var(--hanaInk) 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.ent li.full .tx .ichi{-webkit-text-fill-color:var(--hanaInk);color:var(--hanaInk)}
+.txw{position:relative;display:inline-block}
+.txf{position:absolute;pointer-events:none;-webkit-text-fill-color:initial}
+.ent li{transition:background .5s,border-color .5s}
+#wx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body{background:transparent!important}
+footer{max-width:900px;margin:0 auto;padding:10px max(3vw,14px) 90px;text-align:center;font-size:12px;color:var(--mute)}
+footer button{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:32px;font-size:12px;padding:0 6px}
+.terms h4{font:700 15px "Shippori Mincho",serif;margin:14px 0 4px}
+.terms p,.terms li{font-size:14px;line-height:1.8}
+.terms ul{padding-left:20px;margin:4px 0}
+.tabs2{display:flex;gap:4px;margin-bottom:8px}.tabs2 button{flex:1;min-height:36px;font-size:13px}
+.tabs2 button[aria-pressed=true]{background:var(--ink);color:#fff}
+.hk{border:1px solid var(--hana);padding:14px 16px;margin-bottom:14px;background:linear-gradient(150deg,#fff 60%,var(--hana2))}
+.hk .word{font-size:clamp(36px,10vw,56px)}
+.awl{display:grid;gap:8px;margin:8px 0}
+.awi{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.awi svg{width:40px;height:40px}
+.awi b{display:block;font:800 15px "Shippori Mincho",serif;color:var(--hanaInk)}
+.card{max-width:100%;border:1px solid var(--line);display:block;margin:0 auto}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lf" viewBox="0 0 20 20"></symbol>
+<symbol id="b-vase" viewBox="0 0 24 24"><path d="M12 13 C12 9 12 7 12.3 4" stroke="#4f8a1e" stroke-width="1.1" fill="none"/><path d="M12.3 7.5 C13.8 6.8 14.6 7.6 14.8 8.4 C13.6 8.8 12.8 8.4 12.3 7.5Z" fill="#6aa332"/><g fill="#e07aa0"><circle cx="12.3" cy="2.6" r="1.3"/><circle cx="10.9" cy="3.6" r="1.3"/><circle cx="13.7" cy="3.6" r="1.3"/><circle cx="11.5" cy="5" r="1.3"/><circle cx="13.1" cy="5" r="1.3"/></g><circle cx="12.3" cy="3.9" r="0.8" fill="#f3c34a"/><path d="M10.2 12.5 H13.8 L13.3 14 C16 15.5 16.5 18.5 15.2 21 C14.6 22 9.4 22 8.8 21 C7.5 18.5 8 15.5 10.7 14Z" fill="#cfe0ea" stroke="#5b7d92" stroke-width="0.9"/></symbol>
+<symbol id="b-crown" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="9" ry="4.5" fill="none" stroke="#6aa332" stroke-width="1.6"/><g fill="#7fb342"><ellipse cx="6" cy="11.2" rx="1.6" ry="0.9" transform="rotate(-30 6 11.2)"/><ellipse cx="18" cy="11.2" rx="1.6" ry="0.9" transform="rotate(30 18 11.2)"/></g><circle cx="12" cy="9.5" r="2.4" fill="#e07aa0"/><circle cx="12" cy="9.5" r="0.9" fill="#f3c34a"/><circle cx="7.8" cy="10.6" r="1.9" fill="#f2b6c9"/><circle cx="16.2" cy="10.6" r="1.9" fill="#f2b6c9"/><circle cx="4" cy="13" r="1.6" fill="#f6d98a"/><circle cx="20" cy="13" r="1.6" fill="#f6d98a"/><circle cx="8" cy="18" r="1.5" fill="#f2b6c9"/><circle cx="16" cy="18" r="1.5" fill="#f2b6c9"/><circle cx="12" cy="18.6" r="1.6" fill="#e07aa0"/></symbol>
+<g id="rib"><path d="M9 17 L7 23 L9.6 21.6 L11 23.5 L12 18Z" fill="#c9a23a"/><path d="M15 17 L17 23 L14.4 21.6 L13 23.5 L12 18Z" fill="#b08a24"/></g>
+<symbol id="b-leaf" viewBox="0 0 24 24"><use href="#rib"/><circle cx="12" cy="10.5" r="8" fill="#f8efcf" stroke="#c9a23a" stroke-width="1.1"/><use href="#lf" x="6" y="4.5" width="12" height="12"/></symbol>
+<symbol id="b-mankai" viewBox="0 0 24 24"><use href="#rib"/><circle cx="12" cy="10.5" r="7" fill="#f8efcf" stroke="#c9a23a" stroke-width="1"/><g transform="translate(12 10.5)"><g fill="#f2b6c9"><ellipse rx="2.3" ry="4.8" cy="-4.4"/><ellipse rx="2.3" ry="4.8" cy="-4.4" transform="rotate(45)"/><ellipse rx="2.3" ry="4.8" cy="-4.4" transform="rotate(90)"/><ellipse rx="2.3" ry="4.8" cy="-4.4" transform="rotate(135)"/><ellipse rx="2.3" ry="4.8" cy="-4.4" transform="rotate(180)"/><ellipse rx="2.3" ry="4.8" cy="-4.4" transform="rotate(225)"/><ellipse rx="2.3" ry="4.8" cy="-4.4" transform="rotate(270)"/><ellipse rx="2.3" ry="4.8" cy="-4.4" transform="rotate(315)"/></g><g fill="#e07aa0"><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(22.5)"/><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(112.5)"/><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(202.5)"/><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(292.5)"/><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(67.5)"/><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(157.5)"/><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(247.5)"/><ellipse rx="1.6" ry="3" cy="-2.6" transform="rotate(337.5)"/></g><circle r="1.7" fill="#f3c34a"/></g></symbol>
+<symbol id="shi0" viewBox="0 0 24 28"><path d="M6 2h12v24l-6-4.5L6 26z" fill="#fff" stroke="var(--hana)" stroke-width="1.5"/><circle cx="12" cy="9" r="2.4" fill="none" stroke="var(--hana)" stroke-width="1.2"/><path d="M12 2V-2" stroke="var(--hana)" stroke-width="1"/></symbol>
+<symbol id="shi1" viewBox="0 0 24 28"><path d="M6 2h12v24l-6-4.5L6 26z" fill="var(--hana2)" stroke="var(--hana)" stroke-width="1.5"/><g fill="var(--hana)"><circle cx="12" cy="7" r="1.7"/><circle cx="10" cy="9" r="1.7"/><circle cx="14" cy="9" r="1.7"/><circle cx="10.8" cy="11.2" r="1.7"/><circle cx="13.2" cy="11.2" r="1.7"/></g><circle cx="12" cy="9.3" r="1.1" fill="#fff"/></symbol>
+</defs></svg>
+<canvas id="wx" aria-hidden="true"></canvas>
+<div id="tidyBand" hidden>片付けモード中　消したい蕾・種・名前を押してください</div>
+<header>
+  <div class="in"><h1><ruby>言<rt>こと</rt>の<rt></rt><span class="hanaC">花</span><rt>は</rt>の<rt></rt>束<rt>たば</rt></ruby><span class="season" id="season"></span></h1><button id="loginBtn" hidden>ログイン</button><button id="helpBtn" aria-label="使い方">？</button><svg class="hsprig" aria-hidden="true"><use href="#sprig"/></svg></div>
+  <nav class="tabs" id="tabs"><button data-v="today" aria-selected="true">今日の種</button><button data-v="list">種一覧</button><button data-v="hanakai" hidden>花会</button><button data-v="garden">自分の庭</button></nav>
+</header>
+<div id="band" hidden></div>
+<section id="guide" hidden aria-label="はじめての方へ"><div class="gin">
+  <p class="gh">はじめての方へ</p>
+  <ul class="gl">
+    <li><svg aria-hidden="true"><use href="#seed"/></svg><div><b>種</b>言い換えたいお題の言葉です。誰でもまけます。</div></li>
+    <li><svg aria-hidden="true"><use href="#bud"/></svg><div><b>蕾</b>種につける、あなたの言い換えです。例文やニュアンスも添えられます。</div></li>
+    <li><span class="gfl" id="gfl"></span><div><b>花びら</b>いいと思った蕾に贈ります。4枚集まると満開に。</div></li>
+    <li><svg aria-hidden="true" viewBox="0 0 20 20" style="width:30px;height:30px;margin:0 3px"><use href="#lf"/></svg><div><b>葉書</b>「情景が浮かぶ」「思わず笑った」など、どこが良かったかを葉っぱで伝えます。</div></li>
+    <li><svg aria-hidden="true" viewBox="0 0 24 28" style="width:30px;height:34px;margin:0 3px"><use href="#shi1"/></svg><div><b>押し花帳</b>栞を押すと、気に入った蕾をしまっておけます。「自分の庭」から見られます。</div></li>
+  </ul>
+  <p class="mute" style="margin:0 0 6px;font-size:12px">誰かの蕾を自分の作品で使ったら「使いました」で、種をまいてくれた人には「お礼」で気持ちを届けられます。届いたものは「自分の庭」に並びます。</p>
+  <p class="mute" style="margin:0 0 10px;font-size:12px">毎週、花びらをいちばん多く集めた蕾には「今週の一輪挿し」、いちばん多く集めた人には「今週の花冠」が贈られます。</p>
+  <button class="pri" id="guideOk">はじめる</button></div></section>
+<main>
+<p class="notice" id="notice">読み込んでいます…</p>
+<section id="v-today"></section>
+<section id="v-list" hidden></section>
+<section id="v-hanakai" hidden></section>
+<section id="v-garden" hidden></section>
+<section id="v-topic" hidden></section>
+<section id="v-person" hidden></section>
+</main>
+<footer><button data-terms="rule">利用規約</button>・<button data-terms="priv">プライバシー</button>・<button data-terms="ask">お問い合わせ</button><div>#ことのはのたば</div></footer>
 <div id="toast" hidden></div>
-<dialog id="loginDlg"><div style="display:grid;gap:10px;min-width:min(80vw,340px)">
-  <b style="font:800 18px 'Shippori Mincho',serif">言の花の束に参加する</b>
-  <button class="pri" id="loginGoogle">Googleでログイン</button>
-  <button id="loginGuest">ゲストで参加（ニックネームだけ）</button>
-  <p class="mute" style="margin:0;font-size:12px">Googleの名前やメールアドレスは、ほかの人には表示されません。表示されるのはニックネームだけです。ゲストで始めても、あとからGoogleアカウントにつなげて記録を引き継げます。</p>
-  <button type="button" id="loginCancel" style="border:0;background:none;color:var(--mute)">やめる</button></div></dialog>
+
 <dialog id="nickDlg"><form id="nickDF" method="dialog" style="display:grid;gap:10px;min-width:min(80vw,340px)">
-  <b style="font:800 18px 'Shippori Mincho',serif">ニックネームを決めましょう</b>
+  <b class="dh">ニックネームを決めましょう</b>
   <p class="mute" style="margin:0">言の花の束では、ニックネームで表示されます。Googleアカウントの名前は表示されません。</p>
   <input name="nick" maxlength="20" required placeholder="例：みどり" aria-label="ニックネーム">
-  <div class="bar" style="margin:0;justify-content:flex-end"><button type="button" id="nickCancel">あとで</button><button class="pri">決める</button></div></form></dialog>
-<button id="admBtn" hidden aria-expanded="false">管理・見本</button>
-<section id="adm" hidden aria-label="持ち主用の見本">
-  <div class="ah"><b>管理・見本（持ち主だけ）</b><button id="admX" aria-label="閉じる">×</button></div>
-  <p class="mute" style="margin:0 0 6px">削除・BAN・名前のリセットはみんなの画面に反映されます。季節の切り替えは、あなたの画面だけです。</p>
+  <div class="bar" style="margin:0;justify-content:flex-end"><button type="button" data-close="nickDlg">あとで</button><button class="pri">決める</button></div></form></dialog>
+<dialog id="dupDlg"><div class="sheetb"><b class="dh">この名前はほかの人も使っています</b><p style="margin:0">「<span id="dupName"></span>」はほかの人も使っています。このままでいいですか？</p><p class="mute" style="margin:0">同じ名前でも、中では別の人として扱うので、蕾が混ざることはありません。</p><button class="pri" id="dupOk">このまま使う</button><button data-close="dupDlg">変える</button></div></dialog>
+<dialog id="consentDlg"><div class="sheetb"><b class="dh">はじめて蕾をつける前に</b><p style="margin:0">あなたがつけた蕾は、ほかの人の作品の中で使われることがあります。</p><p class="mute" style="margin:0">使う人があなたの名前を書く必要はありません。ほかの作品の言い回しを紹介するときは、出典の欄に作品名を書いてください（長い文の書き写しはできません）。</p><button class="link" data-terms="rule" style="justify-self:start">利用規約を読む</button><button class="pri" id="consentOk">わかりました</button><button data-close="consentDlg">やめる</button></div></dialog>
+<dialog id="oldDlg"><div class="sheetb"><b class="dh">言の花の束が新しくなりました</b><p style="margin:0">テスト期間につけてくれた蕾は、そのまま残っています。</p><p style="margin:0">新しい言の花の束では、あなたの言葉は誰かの創作に使われるかもしれません。それでも大丈夫でしょうか？</p><p class="mute" style="margin:0">使う人があなたの名前を書く必要はありません。残したくない蕾は、自分の庭からいつでも消せます。</p><button class="link" data-terms="rule" style="justify-self:start">利用規約を読む</button><button class="pri" id="oldOk">大丈夫です</button><button id="oldGarden">自分の庭で蕾を見直す</button></div></dialog>
+<dialog id="loginDlg"><div class="sheetb">
+  <b class="dh">言の花の束に参加する</b>
+  <button class="pri" id="loginGoogle">Googleでログイン</button>
+  <button id="loginGuest">ゲストで参加（ニックネームだけ）</button>
+  <p class="mute" style="margin:0;font-size:12px">Googleの名前やメールアドレスは、ほかの人には表示されません。表示されるのはニックネームだけです。ゲストで始めても、あとからGoogleアカウントにつなげて記録を引き継げます。参加すると<button class="link" data-terms="rule" style="min-height:0;padding:0;font-size:12px">利用規約</button>に同意したことになります。</p>
+  <button data-close="loginDlg" style="border:0;background:none;color:var(--mute)">やめる</button></div></dialog>
+<dialog id="sheet"><div class="sheetb" id="sheetIn"></div></dialog>
+<dialog id="termsDlg"><div class="terms" id="termsIn"></div><div class="bar" style="justify-content:flex-end;margin:12px 0 0"><button data-close="termsDlg">閉じる</button></div></dialog>
+<dialog id="cardDlg"><div style="display:grid;gap:10px"><b class="dh">蕾の画像カード</b><img id="cardImg" class="card" alt="蕾の画像カード"><p class="mute" style="margin:0">画像を長押し（PCは右クリック）で保存できます。本番では保存ボタンもつけます。</p><div class="bar" style="justify-content:flex-end;margin:0"><button data-close="cardDlg">閉じる</button></div></div></dialog>
+
+<button id="tidyBtn" style="left:12px;bottom:56px" hidden aria-pressed="false">片付けモード</button>
+<button id="admBtn" hidden>管理</button>
+<section id="adm" hidden aria-label="管理（あなただけ）">
+  <div class="ah"><b>管理（あなただけ）</b><button id="admX" aria-label="閉じる">×</button></div>
+  <p class="mute" style="margin:0 0 6px">ここでの変更はみんなの画面に反映されます。消す・BAN・名前のリセット・証の手直しは、「片付けモード」に入ってから、蕾や名前を押して行います。</p>
   <div class="lab2">お知らせ帯</div><form id="noticeF" class="bar" style="margin:4px 0 14px"><input name="t" maxlength="60" placeholder="例：今週は感情の言葉を集めましょう" aria-label="お知らせ"><button>出す</button><button type="button" id="noticeClr">消す</button></form>
   <div class="lab2">今日の種</div><div id="admT" style="margin:4px 0 14px"></div>
+  <div class="lab2">今日の天気（みんなの画面）</div><div id="admW2" class="bar" style="margin:4px 0 14px"></div>
+  <div class="lab2">共有ボタン</div><div id="admS2" class="bar" style="margin:4px 0 14px"></div>
+  <div class="lab2">ゲスト参加</div><div id="admG" class="bar" style="margin:4px 0 14px"></div>
   <div class="lab2">通報された蕾</div><div id="admR" style="margin:4px 0 14px"></div>
-  <div class="lab2">メンバー</div><div id="admM" style="margin:4px 0 14px"></div>
-  <div class="lab2">季節の花</div><div class="bar" id="admS" style="margin:4px 0 12px"></div>
-  <div class="lab2">種の育ち方</div><div class="stages" id="admG"></div>
-  <div class="lab2" style="margin-top:12px">蕾の開き方（花びら4枚で満開）</div><div class="petals" id="admP"></div>
-  <div class="lab2" style="margin-top:12px">花束賞の印</div><div id="admW"></div>
+  <div class="lab2">ユーザー一覧</div>
+  <div class="bar" style="margin:4px 0"><input id="uq" placeholder="名前で探す" aria-label="名前で探す"></div>
+  <div class="bar" style="margin:0 0 4px"><span class="seg" id="usort"><button data-us="new" aria-pressed="true">新しい順</button><button data-us="buds" aria-pressed="false">蕾の多い順</button><button data-us="rep" aria-pressed="false">通報の多い順</button></span></div>
+  <div id="admU" style="margin:0 0 14px"></div>
+  <div class="lab2">バックアップ</div><div class="bar" style="margin:4px 0 4px"><button id="bkBtn">全部のデータを保存する</button></div>
 </section>
+
+
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* 季節の花 */
+const openD=id=>{const d=document.getElementById(id);try{d.showModal()}catch(e){d.setAttribute('open','')}};
+const closeD=id=>{const d=document.getElementById(id);try{d.close()}catch(e){d.removeAttribute('open')}};
+let tT=null;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,3200)};
+
+/* ---------- 季節 ---------- */
 const SS={
-  tsubaki:{ink:'#b03a49',name:'椿',n:5,p:'M0-6C-17-12-18-40 0-42C18-40 17-12 0-6Z',f:'#f6d3d6',s:'#b8404f',c:'#f2c94c',cr:8,leaf:'#5f8a63'},
-  sakura:{ink:'#b85a76',name:'桜',n:5,p:'M0-6C-14-16-16-34-7-42L0-35L7-42C16-34 14-16 0-6Z',f:'#fbe4ea',s:'#d98fa1',c:'#fff',cr:6,leaf:'#8aa98a'},
-  ajisai:{ink:'#4f5fae',name:'紫陽花',n:4,p:'M0-4C-19-10-21-36 0-38C21-36 19-10 0-4Z',f:'#e2e6f8',s:'#6f7fc8',c:'#fff',cr:5,leaf:'#6f9a78'},
-  himawari:{ink:'#9a6b00',name:'向日葵',n:13,p:'M0-12C-6-22-6-38 0-46C6-38 6-22 0-12Z',f:'#ffe38a',s:'#d49a00',c:'#8a5a2b',cr:14,leaf:'#7a9c4a'},
-  kosumosu:{ink:'#a8467a',name:'秋桜',n:8,p:'M0-6C-12-16-13-33-10-42L-5-38L0-43L5-38L10-42C13-33 12-16 0-6Z',f:'#f9dceb',s:'#c4689a',c:'#f2c94c',cr:6,leaf:'#7f9f6f'}};
-const MON=new Date().getMonth()+1;
-const realSeason=MON<=2||MON===12?'tsubaki':MON<=4?'sakura':MON<=6?'ajisai':MON<=8?'himawari':'kosumosu';
-let curSeason=realSeason;
+  tsubaki:{t:'#c0222c',ink:'#b03a49',name:'椿',n:5,p:'M0-6C-17-12-18-40 0-42C18-40 17-12 0-6Z',f:'#f6d3d6',s:'#b8404f',c:'#f2c94c',cr:8,leaf:'#5f8a63'},
+  sakura:{t:'#e68aa8',ink:'#b85a76',name:'桜',n:5,p:'M0-6C-14-16-16-34-7-42L0-35L7-42C16-34 14-16 0-6Z',f:'#fbe4ea',s:'#d98fa1',c:'#fff',cr:6,leaf:'#8aa98a'},
+  ajisai:{t:'#4f5fae',ink:'#4f5fae',name:'紫陽花',n:4,p:'M0-4C-19-10-21-36 0-38C21-36 19-10 0-4Z',f:'#e2e6f8',s:'#6f7fc8',c:'#fff',cr:5,leaf:'#6f9a78'},
+  himawari:{t:'#d39a00',ink:'#9a6b00',name:'向日葵',n:13,p:'M0-12C-6-22-6-38 0-46C6-38 6-22 0-12Z',f:'#ffe38a',s:'#d49a00',c:'#8a5a2b',cr:14,leaf:'#7a9c4a'},
+  kosumosu:{t:'#9446a8',ink:'#a8467a',name:'秋桜',n:8,p:'M0-6C-12-16-13-33-10-42L-5-38L0-43L5-38L10-42C13-33 12-16 0-6Z',f:'#f9dceb',s:'#c4689a',c:'#f2c94c',cr:6,leaf:'#7f9f6f'}};
+const MJ='M10 1 L11.5 6 L17 4 L13.5 8.5 L19 10 L13.5 11.5 L16 16 L11 13 L10.5 19 L9.5 19 L9 13 L4 16 L6.5 11.5 L1 10 L6.5 8.5 L3 4 L8.5 6 Z';
+const LEAVES={
+  tsubaki:{name:'椿の葉',bg:'#e4eedb',ink:'#1f3d0a',bd:'#8fb36a',svg:'<path d="M3 17 C3 8 9 3 17 3 C17 11 12 17 3 17Z" fill="#2f5a12"/><path d="M4 16 L15 5" stroke="#a9c98a" stroke-width="0.8"/>'},
+  sakura:{name:'桜の葉',bg:'#f0f7e6',ink:'#3b6d11',bd:'#c0dd97',svg:'<path d="M3 17 L4 13 L3.5 12 L5 9.5 L5 8 L7.5 6.5 L8 5 L10.5 4.5 L12 3.5 L14 3.8 L17 3 L16.2 6 L16.5 8 L15 9.5 L15 11 L12.5 12.5 L12 14 L9.5 14.5 L8 16 L6 16 Z" fill="#7fb342"/><path d="M4 16 L15 5" stroke="#e2f0cf" stroke-width="0.8"/>'},
+  ajisai:{name:'紫陽花の葉',bg:'#e3f2ec',ink:'#0f4d3a',bd:'#8cc9b0',svg:'<path d="M10 18 L7 16 L4 15.5 L3 12.5 L2 10 L3 7.5 L3 5 L6 3.5 L8 2 L10 1.5 L12 2 L14 3.5 L17 5 L17 7.5 L18 10 L17 12.5 L16 15.5 L13 16 Z" fill="#3d8a6a"/><path d="M10 18 L10 3" stroke="#bfe3d2" stroke-width="0.8"/>'},
+  himawari:{name:'向日葵の葉',bg:'#f1f5dc',ink:'#44520a',bd:'#c9d77a',svg:'<path d="M10 18 C4 13 1.5 9 2.5 5.5 C3.5 2.5 7.5 2 10 5 C12.5 2 16.5 2.5 17.5 5.5 C18.5 9 16 13 10 18Z" fill="#8aa31f"/><path d="M10 18 L10 5" stroke="#e3ebb3" stroke-width="0.8"/>'},
+  aomomiji:{name:'青もみじ',bg:'#eaf3de',ink:'#27500a',bd:'#b5d38c',svg:`<path d="${MJ}" fill="#4f8a1e"/>`},
+  iromomiji:{name:'色づき始めのもみじ',bg:'#eef3dc',ink:'#3a4d0a',bd:'#c4d48a',svg:`<path d="${MJ}" fill="#e0a12a"/><path d="${MJ}" fill="#5f9424" transform="translate(10 10.5) scale(.68) translate(-10 -10.5)"/>`}};
+const REALMON=new Date().getMonth()+1;
+let mon=REALMON,curSeason='tsubaki';
 const KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
-function applySeason(k){curSeason=k;const S=SS[k];const r=document.documentElement.style;r.setProperty('--hana',S.s);r.setProperty('--hana2',S.f);r.setProperty('--leaf',S.leaf);r.setProperty('--hanaInk',S.ink);
- let g=`<g fill="${S.f}" stroke="${S.s}" stroke-width="1.6">`;
- for(let i=0;i<S.n;i++)g+=`<path d="${S.p}" transform="rotate(${(360/S.n*i).toFixed(1)})"/>`;
- g+=`</g><circle r="${S.cr}" fill="${S.c}" stroke="${S.s}" stroke-width="1.6"/>`;
- if(S.cr<10)g+=`<g fill="${S.s}"><circle cx="0" cy="-2" r="1.3"/><circle cx="2" cy="1.5" r="1.3"/><circle cx="-2" cy="1.5" r="1.3"/></g>`;
+const seasonOf=m=>m<=2||m===12?'tsubaki':m<=4?'sakura':m<=6?'ajisai':m<=8?'himawari':'kosumosu';
+const leafOf=m=>m<=2||m===12?'tsubaki':m<=4?'sakura':m<=6?'ajisai':m<=8?'himawari':m<=10?'aomomiji':'iromomiji';
+function applySeason(){const k=seasonOf(mon);curSeason=k;const S=SS[k];const r=document.documentElement.style;r.setProperty('--hana',S.s);r.setProperty('--hana2',S.f);r.setProperty('--leaf',S.leaf);r.setProperty('--hanaInk',S.ink);r.setProperty('--hanaT',S.t||S.ink);
+ let g=`<g fill="${S.f}" stroke="${S.s}" stroke-width="1.6">`;for(let i=0;i<S.n;i++)g+=`<path d="${S.p}" transform="rotate(${(360/S.n*i).toFixed(1)})"/>`;
+ g+=`</g><circle r="${S.cr}" fill="${S.c}" stroke="${S.s}" stroke-width="1.6"/>`;if(S.cr<10)g+=`<g fill="${S.s}"><circle cx="0" cy="-2" r="1.3"/><circle cx="2" cy="1.5" r="1.3"/><circle cx="-2" cy="1.5" r="1.3"/></g>`;
  document.getElementById('fl').innerHTML=g;
- document.getElementById('season').textContent=k===realSeason?KAN[MON]+'月の花・'+S.name:S.name+'（プレビュー中・あなただけに表示）';}
-applySeason(realSeason);
+ const L=LEAVES[leafOf(mon)];document.getElementById('lf').innerHTML=L.svg;r.setProperty('--lfbg',L.bg);r.setProperty('--lfink',L.ink);r.setProperty('--lfb',L.bd);
+ document.getElementById('season').textContent=KAN[mon]+'月の花・'+S.name+(mon===REALMON?'':'（お試し中）');
+ const fav=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">${g.replace(/stroke-width="1.6"/g,'stroke-width="4"')}</svg>`;
+ let ln=document.querySelector('link[rel=icon]');if(!ln){ln=document.createElement('link');ln.rel='icon';document.head.appendChild(ln)}ln.href='data:image/svg+xml,'+encodeURIComponent(fav)}
+
+/* ---------- データ（Firebase） ---------- */
+let ME=null,isOwner=false,isAnon=false,prefsLoaded=false,loaded=false;
+const HK=[['情景','情景が浮かぶ'],['発想','この発想はなかった'],['使いたい','使ってみたい'],['きれい','きれいな言葉'],['笑った','思わず笑った'],['しみた','心にしみた'],['ぞくっ','ぞくっとした'],['きゅっ','胸がきゅっとなった']];
 const TAGS=['明るい','切ない','不穏','コミカル','静か','激しい','上品','くだけた'];
-const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return 'たった今';if(s<3600)return Math.floor(s/60)+'分前';if(s<86400)return Math.floor(s/3600)+'時間前';return Math.floor(s/86400)+'日前'};
-let db=null,user=null,me=null,owner=false,names={};
-let topics=[],entries=[],likes={},saved=[];
-let view='today',topicId=null,sort='pop',tagF=null,listQ='';
-let tT=null;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,3500)};
-const note=m=>{const n=$('#notice');n.hidden=!m;n.textContent=m||''};
+const CATS=['動き','感情','表情','情景','物','概念','音・声','その他'];
+const NG=['死ね','殺す','ころす','しね'];
+const RK=['誹謗中傷・人を傷つける','個人情報','宣伝・スパム','露骨な性的・暴力的な内容','ほかの作品の書き写し（出典なし）','なりすまし','その他'];
+const FULL=4,WK=7*864e5,DAY=864e5;
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('kntb-'+k)||'null');localStorage.setItem('kntb-'+k,JSON.stringify(v))}catch(e){return null}};
+const S={users:{},topics:[],entries:[],likes:{},hag:{},used:{},saves:{},thanks:{},reports:{},rk:{},rnote:{},memo:{},bans:[],dismissed:[],notice:'',todayPick:null,guestOK:true,shareOK:false,wxPick:null,manual:{add:[],rm:[]},consent:false,inboxSeen:0,posts:LS('posts')||[],hanakai:false,hkSeen:true,hkBand:true,wx:'auto'};
+let frozen={};
+applySeason();let seenBefore=0;
+const my=k=>(ME&&S[k][ME])||{};
+const myReports=()=>(ME&&S.reports[ME])||[];
 
-let rawT=[],rawE=[],bans=[],dismissed=[],reports={},myReports=[];
-const isBan=id=>!!id&&bans.includes(id);
-function refilter(){topics=rawT.filter(t=>owner||!isBan(t.by));entries=rawE.filter(e=>owner||!isBan(e.by))}
-const likeCount=id=>Object.entries(likes).reduce((n,[u,a])=>n+(!isBan(u)&&a.includes(id)?1:0),0);
-const myLikes=()=>likes[me]||[];
-const entOf=tid=>entries.filter(e=>e.tid===tid);
-let todayPick=null,notice='';
-function todayTopic(){if(!topics.length)return null;if(todayPick&&todayPick.date===todayStr()){const p=topics.find(t=>t.id===todayPick.tid);if(p)return p}const s=[...topics].sort((a,b)=>a.id<b.id?-1:1);let h=0;for(const c of todayStr())h=(h*31+c.charCodeAt(0))>>>0;return s[h%s.length]}
-let nicks={};
-const nm=id=>!id?'はじめの種':(nicks[id]||'名無しさん')+(id===me?'（あなた）':'');
-const myNick=()=>nicks[me]||'';
+/* ---------- 便利関数 ---------- */
+const owner=()=>isOwner;
+const isBan=id=>!!id&&S.bans.includes(id);
+const nick=id=>!id?'はじめの種':((S.users[id]||{}).nick||'名無しさん');
+const nm=id=>nick(id)+(id===ME?'（あなた）':'');
+const myNick=()=>(S.users[ME]||{}).nick||'';
 const norm=s=>String(s).normalize('NFKC').replace(/\s/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toLowerCase();
-const dupOf=w=>norm(w)?topics.find(t=>norm(t.word)===norm(w)):null;
-const wid=w=>{let h=5381;for(const c of norm(w))h=((h*33)^c.codePointAt(0))>>>0;return 'w'+h.toString(36)};
-const drafts={};const dr=k=>drafts[k]||(drafts[k]={text:'',ex:'',tags:[]});
-async function resolveNames(){return;if(!user||!user.profiles)return;const ids=[...new Set(entries.map(e=>e.by).concat(topics.map(t=>t.by)))].filter(Boolean);if(!ids.length)return;try{const ps=await user.profiles(ids);let ch=false;for(const id of ids){const n=ps[id]&&ps[id].name||'';if(n&&names[id]!==n){names[id]=n;ch=true}}if(ch)render()}catch(e){}}
+const visT=()=>S.topics.filter(t=>owner()||!isBan(t.by));
+const visE=()=>S.entries.filter(e=>owner()||!isBan(e.by));
+const plainT=()=>visT().filter(t=>!t.hk);
+const entOf=tid=>visE().filter(e=>e.tid===tid);
+const likeCount=id=>Object.entries(S.likes).reduce((n,[u,m])=>n+(!isBan(u)&&m[id]?1:0),0);
+const hagCount=id=>{const c={};for(const [u,m] of Object.entries(S.hag)){if(isBan(u)||!m[id])continue;for(const k of Object.keys(m[id]))c[k]=(c[k]||0)+1}return c};
+const myHag=id=>(my('hag')[id]||{});
+const usedCount=id=>Object.values(S.used).filter(m=>m[id]).length;
+const savedCount=id=>Object.values(S.saves).filter(m=>m[id]).length;
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return 'たった今';if(s<3600)return Math.floor(s/60)+'分前';if(s<86400)return Math.floor(s/3600)+'時間前';return Math.floor(s/86400)+'日前'};
+const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function todayTopic(){const ts=plainT();if(!ts.length)return null;if(S.todayPick&&S.todayPick.date===todayStr()){const p=ts.find(t=>t.id===S.todayPick.tid);if(p)return p}
+  const s=[...ts].sort((a,b)=>a.id<b.id?-1:1);let h=0;for(const c of todayStr())h=(h*31+c.charCodeAt(0))>>>0;return s[h%s.length]}
 
-/* ---------- 描画 ---------- */
-const FULL=4;let freshPetal=null;
-function bloomSVG(k,fresh){const S=SS[curSeason];if(!k)return '<svg class="bl" viewBox="10 4 40 52" aria-hidden="true"><use href="#bud"/></svg>';
-  const kk=Math.min(k,FULL),shown=kk>=FULL?S.n:Math.max(1,Math.round(kk/FULL*S.n));let g='';
-  for(let i=0;i<shown;i++){const nw=fresh&&i===shown-1;g+=`<path d="${S.p}" transform="rotate(${(360/S.n*i).toFixed(1)})"${nw?' class="newp"':''}/>`}
-  return `<svg class="bl${kk>=FULL?' fullb':''}" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="${S.f}" stroke="${S.s}" stroke-width="2">${g}</g><circle r="${S.cr}" fill="${kk>=FULL?S.c:'#fff'}" stroke="${S.s}" stroke-width="2"/></svg>`}
-let editing=null;
+/* ---------- 毎週の表彰と証 ---------- */
+function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+function peopleOf(ws){const f=frozen[ws];if(f)return f.people.filter(p=>owner()||!isBan(p.id)).map(p=>({id:p.id,n:p.n}));const by={};for(const e of visE()){if(!e.by||!(e.at>=ws&&e.at<ws+WK))continue;by[e.by]=(by[e.by]||0)+likeCount(e.id)}
+  const rs=Object.entries(by).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);return rs.length?rs.filter(r=>r[1]===rs[0][1]).map(([id,n])=>({id,n})):[]}
+function budsOf(ws){const f=frozen[ws];if(f)return f.buds.map(b=>({e:S.entries.find(x=>x.id===b.eid)||{id:b.eid,text:b.text,tid:b.tid,by:b.by,at:ws},n:b.n})).filter(x=>owner()||!isBan(x.e.by)).slice(0,3);const es=visE().filter(e=>e.at>=ws&&e.at<ws+WK).map(e=>({e,n:likeCount(e.id)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||a.e.at-b.e.at);return es.length?es.filter(x=>x.n===es[0].n).slice(0,3):[]}
+const BL={crown:'今週の花冠',vase:'今週の一輪挿し',mankai:'満開賞'};
+const blabel=b=>b.k.startsWith('hk:')?b.k.slice(3)+'賞':BL[b.k];
+const bsym=b=>b.k==='crown'?'b-crown':b.k==='vase'?'b-vase':b.k==='mankai'?'b-mankai':'b-leaf';
+function monthStart(t){const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),1).getTime()}
+function hkAwards(t){const es=visE().filter(e=>e.tid===t.id);const out=[];
+  for(const [k] of HK){const c=es.map(e=>({e,n:hagCount(e.id)[k]||0})).filter(x=>x.n>0);if(!c.length)continue;const mx=Math.max(...c.map(x=>x.n));c.filter(x=>x.n===mx).forEach(x=>out.push({k:'hk:'+k,e:x.e,n:mx}))}
+  const p=es.map(e=>({e,n:likeCount(e.id)})).filter(x=>x.n>0);if(p.length){const mx=Math.max(...p.map(x=>x.n));p.filter(x=>x.n===mx).forEach(x=>out.push({k:'mankai',e:x.e,n:mx}))}
+  return out}
+let bcache=null;
+function allBadges(){if(bcache)return bcache;const out={};const add=(id,b)=>(out[id]||(out[id]=[])).push(b);
+  const es=visE();if(es.length){const last=weekStart(Date.now())-WK;let ws=weekStart(Math.min(...es.map(e=>e.at)));
+    for(;ws<=last;ws+=WK){peopleOf(ws).forEach(p=>add(p.id,{k:'crown',ws,d:`花びら${p.n}枚`}));budsOf(ws).forEach(({e,n})=>add(e.by,{k:'vase',ws,d:`「${e.text}」花びら${n}枚`}))}}
+  if(S.hanakai){const prev=S.topics.find(t=>t.hk==='prev');if(prev)hkAwards(prev).forEach(a=>add(a.e.by,{k:a.k,ws:monthStart(Date.now()-35*DAY),d:`「${a.e.text}」`,month:true}))}
+  for(const m of S.manual.add)add(m.id,{k:m.k,ws:m.ws,d:'管理者が手でつけた証',manual:true});
+  for(const id of Object.keys(out))out[id]=out[id].filter(b=>!S.manual.rm.includes(b.k+'|'+id+'|'+b.ws)).sort((a,b)=>b.ws-a.ws);
+  return bcache=out}
+const badgesOf=id=>allBadges()[id]||[];
+const bspan=(ws,month)=>month?`${new Date(ws).getMonth()+1}月の花会`:`${md(ws)}〜${md(ws+WK-DAY)}`;
+function badgeHTML(id,max=2){const bs=badgesOf(id).slice(0,max);if(!bs.length)return '';return `<span class="bdg">${bs.map(b=>`<svg role="img" aria-label="${esc(blabel(b))}"><title>${esc(blabel(b))}（${bspan(b.ws,b.month)}）</title><use href="#${bsym(b)}"/></svg>`).join('')}</span>`}
+const isWin=id=>{const lw=weekStart(Date.now())-WK,ms=monthStart(Date.now()-35*DAY);return badgesOf(id).some(b=>b.month?b.ws===ms:b.ws===lw)};
+const who=id=>id?`<button class="whob${isWin(id)?' win':''}" data-person="${esc(id)}">${esc(nm(id))}</button>${badgeHTML(id)}`:'<span>はじめの種</span>';
+
+/* ---------- 部品 ---------- */
+let freshPetal=null;
+function bloomSVG(k,fresh){const SN=SS[curSeason];if(!k)return '<svg class="bl" viewBox="10 4 40 52" aria-hidden="true"><use href="#bud"/></svg>';
+  const kk=Math.min(k,FULL),shown=kk>=FULL?SN.n:Math.max(1,Math.round(kk/FULL*SN.n));let g='';
+  for(let i=0;i<shown;i++){const nw=fresh&&i===shown-1;const rt=`rotate(${(360/SN.n*i).toFixed(1)})`;g+=nw?`<g transform="${rt}"><path d="${SN.p}" class="newp"/></g>`:`<path d="${SN.p}" transform="${rt}"/>`}
+  return `<svg class="bl${kk>=FULL?' fullb':''}" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="${SN.f}" stroke="${SN.s}" stroke-width="2">${g}</g><circle r="${SN.cr}" fill="${kk>=FULL?SN.c:'#fff'}" stroke="${SN.s}" stroke-width="2"/></svg>`}
+const leaf='<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#lf"/></svg>';
+const hopen=new Set();let editing=null;let lastWeekVase=new Set();
 function editCard(e){return `<li class="editing"><form class="eform" data-eid="${esc(e.id)}" style="display:grid;gap:8px;grid-column:1/-1">
   <p class="mute" style="margin:0">編集は蕾ひとつにつき1回だけです。保存すると、もう変えられません。</p>
   <input name="text" maxlength="60" required value="${esc(e.text)}" aria-label="言い換え">
   <textarea name="ex" rows="2" maxlength="200" placeholder="例文（なくてもOK）" aria-label="例文">${esc(e.ex||'')}</textarea>
+  <input name="src" maxlength="60" placeholder="出典（ほかの作品の言い回しのとき）" value="${esc(e.src||'')}" aria-label="出典">
   <div class="bar" style="margin:0">${TAGS.map(g=>`<button type="button" class="chip" data-epick="${g}" aria-pressed="${(e.tags||[]).includes(g)}">${g}</button>`).join('')}</div>
   <div class="bar" style="margin:0;justify-content:flex-end"><button type="button" data-ecancel="1">やめる</button><button class="pri">保存する</button></div></form></li>`}
-function entCard(e,showTopic){
+function entCard(e,showTopic,memo){
   if(editing===e.id)return editCard(e);
-  const liked=myLikes().includes(e.id),sv=saved.includes(e.id),n=likeCount(e.id);
-  const t=showTopic?topics.find(x=>x.id===e.tid):null;
-  return `<li class="${n>=FULL?'full':''}">${t?`<span class="from">「${esc(t.word)}」についた蕾</span>`:''}<div class="tx">${budWin.has(e.id)?'<span class="ichi"><svg aria-hidden="true"><use href="#fl"/></svg>先週の一輪賞</span>':''}${esc(e.text)}</div>
-  <div class="acts"><button data-like="${esc(e.id)}" class="${liked?'on':''}" aria-label="花びらを贈る" aria-pressed="${liked}">${bloomSVG(n,freshPetal===e.id&&liked)}<span>${n>=FULL?`<b class="mank">満開</b><small>・${n}枚</small>`:`${n}<small>/${FULL}</small>`}</span></button><button data-save="${esc(e.id)}" class="${sv?'on':''}" aria-label="押し花帳" aria-pressed="${sv}">${sv?'★':'☆'}</button></div>
-  ${e.ex?`<div class="ex">${esc(e.ex)}</div>`:''}
-  <div class="meta">${(e.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span><b class="who${winners.has(e.by)?' win':''}">${esc(nm(e.by))}</b>${badge(e.by)}・${ago(e.at||0)}</span>${isBan(e.by)?'<span class="banl">BAN中</span>':''}${e.edited?'<span class="edl">編集済み</span>':''}${e.by===me&&!e.edited?`<button class="edit" data-edit="${esc(e.id)}">編集</button>`:''}${(e.by===me||owner)?`<button class="del" data-del="${esc(e.id)}">削除</button>`:(me?(myReports.includes(e.id)?'<span class="rep done">通報済み</span>':`<button class="rep" data-report="${esc(e.id)}">通報</button>`):'')}</div></li>`;
+  const liked=!!my('likes')[e.id],sv=!!my('saves')[e.id],n=likeCount(e.id),hc=hagCount(e.id),mh=myHag(e.id),uc=usedCount(e.id),iu=!!my('used')[e.id];
+  const t=showTopic?S.topics.find(x=>x.id===e.tid):null;
+  const chips=HK.filter(([k])=>hc[k]).map(([k,m])=>`<button class="lfc${mh[k]?' on':''}" data-hmean="${esc(m)}" data-hn="${hc[k]}">${leaf}${k} ${hc[k]}</button>`).join('');
+  const reported=myReports().includes(e.id);
+  const tint=n>0&&n<FULL?` style="background:linear-gradient(120deg,var(--paper) ${70-n*10}%,color-mix(in srgb,var(--hana2) ${n*28}%,var(--paper)));border-color:color-mix(in srgb,var(--hana) ${n*25}%,var(--line))"`:'';
+  const FLP=[['-16px','-12px',22,1],['-12px','calc(100% - 6px)',15,.85],['calc(100% - 4px)','-14px',24,1],['calc(100% + 12px)','12px',14,.85],['45%','-16px',13,.8],['75%','calc(100% - 2px)',12,.75]];
+  const fls=n>=FULL?FLP.map(([l,t,z,o])=>`<svg class="txf" viewBox="-50 -50 100 100" style="left:${l};top:${t};width:${z}px;height:${z}px;opacity:${o}" aria-hidden="true"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg>`).join(''):'';
+  return `<li class="${n>=FULL?'full':''}"${tint} data-eid="${esc(e.id)}" id="b-${esc(e.id)}">${t?`<span class="from">「${esc(t.word)}」についた蕾</span>`:''}<div class="tx">${lastWeekVase.has(e.id)?'<span class="ichi"><svg aria-hidden="true"><use href="#b-vase"/></svg>先週の一輪挿し</span>':''}<span class="txw">${esc(e.text)}${fls}</span></div>
+  <div class="acts"><button data-like="${esc(e.id)}" class="${liked?'on':''}" aria-label="花びらを贈る" aria-pressed="${liked}">${bloomSVG(n,freshPetal===e.id&&liked)}<span>${n>=FULL?`<b class="mank">満開</b><small>・${n}枚</small>`:`${n}<small>/${FULL}</small>`}</span></button><button data-save="${esc(e.id)}" aria-label="${sv?'押し花帳から外す':'押し花帳に挟む'}" aria-pressed="${sv}"><svg class="shiori" aria-hidden="true"><use href="#${sv?'shi1':'shi0'}"/></svg></button></div>
+  ${e.ex?`<div class="ex">${esc(e.ex)}</div>`:''}${e.src?`<div class="src">出典：${esc(e.src)}</div>`:''}
+  ${chips?`<div class="lfrow">${chips}</div><div class="lfmean" aria-live="polite"></div>`:''}
+  <div class="meta">${(e.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span>${who(e.by)}・${ago(e.at)}</span>${isBan(e.by)?'<span class="banl">BAN中</span>':''}${e.edited?'<span class="edl">編集済み</span>':''}${uc?`<span class="usedn">使った人 ${uc}</span>`:''}</div>
+  <div class="row2"><button class="hgb" data-hopen="${esc(e.id)}" aria-expanded="${hopen.has(e.id)}">${leaf.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')} 葉書を送る</button>${e.by!==ME?`<button class="used${iu?' on':''}" data-used="${esc(e.id)}" aria-pressed="${iu}">${iu?'使いました ✓':'使いました'}</button>`:''}${S.shareOK?`<button data-share="b" data-id="${esc(e.id)}">共有</button>`:''}<button data-card="${esc(e.id)}">画像にする</button><span class="sp"></span>${e.by===ME&&!e.edited?`<button data-edit="${esc(e.id)}">編集</button>`:''}${e.by===ME?`<button class="del" data-del="${esc(e.id)}">削除</button>`:(reported?'<span class="rep done">通報済み</span>':`<button class="rep" data-report="${esc(e.id)}">通報</button>`)}</div>
+  ${memo?memoHTML(e.id):''}
+  ${hopen.has(e.id)?`<div class="lfpick">${HK.map(([k,m])=>`<button class="lfc${mh[k]?' on':''}" data-hag="${esc(e.id)}" data-k="${k}" aria-pressed="${!!mh[k]}">${leaf}${k}<small>${m}</small></button>`).join('')}</div>`:''}</li>`;
 }
-const banNote='<p class="notice">このアカウントは持ち主によって投稿が止められています。</p>';
-let blooming=false;const opened=new Set(),formOpen=new Set();let justOpened=null;const TOP=5;
-function entForm(tid){const d=dr(tid),open=formOpen.has(tid)||d.text||d.ex||d.tags.length;
-  return `${isBan(me)?banNote:''}<form class="add compact${open?' open':''}" data-tid="${esc(tid)}"${isBan(me)?' hidden':''} style="margin:0 0 14px">
-    <div class="qrow"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><input name="text" maxlength="60" placeholder="蕾をつける（言い換えを入力）" required aria-label="言い換え" value="${esc(d.text)}"><button class="pri">つける</button></div>
-    <div class="more">${nickRow()}
+
+let memoEdit=null;
+function memoHTML(id){const m=(S.memo||{})[id]||'';
+  if(memoEdit===id)return `<form class="mform" data-mid="${esc(id)}" style="grid-column:1/-1;display:grid;gap:6px;margin-top:4px"><textarea name="m" rows="2" maxlength="200" placeholder="例：第3章の、雨の場面で使いたい" aria-label="メモ">${esc(m)}</textarea><div class="bar" style="margin:0;justify-content:flex-end"><button type="button" data-mcancel="1">やめる</button><button class="pri">保存</button></div></form>`;
+  return m?`<div class="memo" style="grid-column:1/-1;font-size:13px;background:#fffbe9;border:1px dashed #e3cf8a;padding:6px 10px;display:flex;gap:8px;align-items:start"><span style="flex:1;overflow-wrap:anywhere;white-space:pre-wrap">${esc(m)}</span><button class="link" data-medit="${esc(id)}" style="min-height:24px;font-size:12px;padding:0">直す</button></div>`:`<button class="link" data-medit="${esc(id)}" style="grid-column:1/-1;justify-self:start;min-height:28px;font-size:13px;padding:0">＋ 自分だけのメモを書く</button>`}
+function kuji(){const es=visE().filter(e=>{const t=S.topics.find(x=>x.id===e.tid);return t&&!t.hk});if(!es.length)return;const e=es[Math.floor(Math.random()*es.length)],t=S.topics.find(x=>x.id===e.tid);
+  const res=`<div class="kres" style="border:1px solid var(--line);padding:14px 16px;display:grid;gap:4px;background:#fff"><span class="mute">「${esc(t.word)}」の言い換え</span><div style="font:800 26px/1.3 'Shippori Mincho',serif">${esc(e.text)}</div>${e.ex?`<div style="font-size:14px;color:var(--mute);border-left:3px solid var(--line);padding-left:8px">${esc(e.ex)}</div>`:''}<span class="mute">${esc(nick(e.by))}・花びら${likeCount(e.id)}枚</span></div><button class="pri" data-kuji="1">もう一回引く</button><button data-kgo="${esc(e.id)}">この蕾を見に行く</button><button data-close="sheet" style="border:0;color:var(--mute)">閉じる</button>`;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){sheet('<b class="dh">蕾のくじ</b>'+res);return}
+  sheet(`<b class="dh">蕾のくじ</b><div class="kstage" aria-label="種が育っています"><svg class="g1" viewBox="0 0 60 80" aria-hidden="true"><use href="#seed"/></svg><svg class="g2" viewBox="0 0 60 80" aria-hidden="true"><use href="#sprout"/></svg><svg class="g3" viewBox="0 0 60 80" aria-hidden="true"><use href="#bud"/></svg><svg class="g4" viewBox="0 0 60 80" aria-hidden="true"><use href="#s1"/></svg><span class="kpon">ぽん！</span></div>`);
+  clearTimeout(kT);kT=setTimeout(()=>{if($('#sheet').open)$('#sheetIn').innerHTML='<b class="dh">蕾のくじ</b>'+res},1900)}
+let kT=null;
+const drafts={};const dr=k=>drafts[k]||(drafts[k]={text:'',ex:'',src:'',tags:[]});
+const formOpen=new Set();
+const banNote='<p class="notice">このアカウントは管理者によって投稿が止められています。</p>';
+function entForm(tid,hk){const d=dr(tid),open=formOpen.has(tid)||d.text||d.ex||d.tags.length;
+  if(hk&&visE().some(e=>e.tid===tid&&e.by===ME))return '<p class="notice">この月の花会には、もう蕾をつけました。花会はひとり1つまでです。</p>';
+  return `${isBan(ME)?banNote:''}<form class="add compact${open?' open':''}" data-tid="${esc(tid)}"${isBan(ME)?' hidden':''} style="margin:0 0 14px">
+    <div class="qrow"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><input name="text" maxlength="60" placeholder="${hk?'花会の蕾をつける（ひとり1つ）':'蕾をつける（言い換えを入力）'}" required aria-label="言い換え" value="${esc(d.text)}"><button class="pri">つける</button></div>
+    <div class="more"><p class="nickp">名前：<b class="who">${esc(myNick()||'まだ決めていません')}</b>（変更は「自分の庭」から）</p>
     <textarea name="ex" rows="2" maxlength="200" placeholder="例文（なくてもOK）" aria-label="例文">${esc(d.ex)}</textarea>
+    <input name="src" maxlength="60" placeholder="出典（ほかの作品の言い回しのとき・任意）" aria-label="出典" value="${esc(d.src)}">
     <div class="bar" style="margin:0">${TAGS.map(g=>`<button type="button" class="chip" data-pick="${g}" aria-pressed="${d.tags.includes(g)}">${g}</button>`).join('')}</div></div></form>`}
-function entList(tid){
-  let es=entOf(tid); if(tagF)es=es.filter(e=>(e.tags||[]).includes(tagF));
+let sort='pop',tagF=null;const opened=new Set();const TOP=5;
+function entList(tid,hk){
+  let es=entOf(tid);if(tagF)es=es.filter(e=>(e.tags||[]).includes(tagF));
   es.sort(sort==='pop'?(a,b)=>likeCount(b.id)-likeCount(a.id)||b.at-a.at:(a,b)=>b.at-a.at);
   const k=tid+'|'+sort+'|'+(tagF||''),isOpen=opened.has(k),top=isOpen?es:es.slice(0,TOP),rest=es.length-TOP;
-  const anim=justOpened===k;if(anim)justOpened=null;
-  return `${entForm(tid)}<div class="bar"><span class="seg"><button data-sort="pop" aria-pressed="${sort==='pop'}">人気順</button><button data-sort="new" aria-pressed="${sort==='new'}">新着順</button></span></div>
+  return `${entForm(tid,hk)}<div class="bar"><span class="seg"><button data-sort="pop" aria-pressed="${sort==='pop'}">人気順</button><button data-sort="new" aria-pressed="${sort==='new'}">新着順</button></span></div>
   <div class="bar">${TAGS.map(g=>`<button class="chip" data-tagf="${g}" aria-pressed="${tagF===g}">${g}</button>`).join('')}</div>
-  <ul class="ent">${top.map((e,i)=>i>=TOP&&anim?entCard(e).replace('<li>',`<li class="bloomin" style="animation-delay:${Math.min(i-TOP,12)*60}ms">`):entCard(e)).join('')||`<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>${tagF?'このニュアンスの蕾はまだありません':'まだ蕾がついていません。最初の蕾をつけてみましょう'}</li>`}</ul>
-  ${!isOpen&&rest>0?`<button class="budbtn" data-openbud="${esc(k)}"><span class="budart" aria-hidden="true"><svg class="b1"><use href="#bud"/></svg><svg class="b2"><use href="#fl"/></svg></span><span>あと${rest}つの蕾<small>押すと見られます</small></span></button>`:''}
-  ${isOpen&&rest>0?`<div class="fdiv" aria-hidden="true"><svg><use href="#sprig"/></svg></div>`:''}`;
-}
-function nickRow(force){if(!force&&myNick())return `<p class="nickp">名前：<b class="who">${esc(myNick())}</b>（変更は「自分の庭」から）</p>`;const v=drafts.__nick!=null?drafts.__nick:myNick();return `<label class="nick">ニックネーム<input name="nick" maxlength="20" placeholder="みんなに表示される名前" value="${esc(v)}" aria-label="ニックネーム"></label>`}
-async function saveNick(v){v=(v||'').trim().slice(0,20);if(!me||v===myNick())return true;const prev=nicks[me];nicks[me]=v;const ok=await write(()=>db.doc('profiles/'+me).set({nick:v}),null,{nonick:true});if(!ok){nicks[me]=prev}else delete drafts.__nick;return ok}
-const WK=7*864e5;
-function weekStart(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
-function award(ws){const by={};for(const e of entries){if(!e.by||!(e.at>=ws&&e.at<ws+WK))continue;const n=likeCount(e.id);const r=by[e.by]||(by[e.by]={id:e.by,n:0,best:null,bn:-1});r.n+=n;if(n>r.bn){r.bn=n;r.best=e}}
-  const rs=Object.values(by).filter(r=>r.n>0).sort((a,b)=>b.n-a.n);if(!rs.length)return [];return rs.filter(r=>r.n===rs[0].n)}
-const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
-let frozen={},modLoaded=false;
-function frozenPeople(ws){const f=frozen[ws];return f?f.people.filter(p=>owner||!isBan(p.id)).map(p=>({id:p.id,n:p.n})):null}
-function frozenBuds(ws){const f=frozen[ws];if(!f)return null;return f.buds.map(b=>({e:rawE.find(x=>x.id===b.eid)||{id:b.eid,text:b.text,tid:b.tid,by:b.by,at:ws},n:b.n})).filter(x=>owner||!isBan(x.e.by))}
-const peopleOf=ws=>frozenPeople(ws)||award(ws);
-const budsOf=ws=>frozenBuds(ws)||budAward(ws);
-async function freezeAwards(){if(!owner||!db||!rawE.length||!modLoaded)return;const last=weekStart(Date.now())-WK;let ws=weekStart(Math.min(...rawE.map(e=>e.at||Date.now())));
-  for(;ws<=last;ws+=WK){if(frozen[ws])continue;const ps=award(ws),bs=budAward(ws).slice(0,3);
-    const doc={ws,people:ps.map(r=>({id:r.id,n:r.n})),buds:bs.map(({e,n})=>({eid:e.id,n,text:e.text,tid:e.tid,by:e.by})),at:Date.now()};
-    try{await db.doc('mod/aw-'+ws).set(doc);frozen[ws]=doc}catch(e){break}}}
-function myAwards(){const out=[];if(!me)return out;const last=weekStart(Date.now())-WK;const first=Math.min(...Object.keys(frozen).map(Number),...rawE.filter(e=>e.by===me).map(e=>weekStart(e.at)),last);
-  for(let ws=last;ws>=first;ws-=WK){const p=peopleOf(ws).find(r=>r.id===me);if(p)out.push({ws,k:'花束賞',d:`花びら ${p.n}枚`});
-    for(const {e,n} of budsOf(ws).slice(0,3))if(e.by===me)out.push({ws,k:'一輪賞',d:`「${e.text}」花びら ${n}枚`})}
-  return out}
-function budAward(ws){const es=entries.filter(e=>e.at>=ws&&e.at<ws+WK).map(e=>({e,n:likeCount(e.id)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||a.e.at-b.e.at);return es.length?es.filter(x=>x.n===es[0].n):[]}
-function awardHTML(){
-  const ws=weekStart(Date.now()),last=peopleOf(ws-WK),buds=budsOf(ws-WK);
-  const tw=e=>esc((topics.find(t=>t.id===e.tid)||{}).word||'');
-  return `<details class="award"><summary><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><span>先週の花束賞 ${last.length?last.map(r=>`<b class="who">${esc(nm(r.id))}</b>さん`).join('・'):'なし'}　一輪賞 ${buds.length?`「${esc(buds[0].e.text)}」`:'なし'}</span></summary>
-  <div class="awd">${last.length?`<p>花束賞：${last.map(r=>`${esc(nm(r.id))}さん`).join('・')}（花びら${last[0].n}枚）</p>`:'<p>花束賞：先週は該当なし</p>'}${buds.length?'':'<p>一輪賞：先週は該当なし</p>'}
-  ${buds.slice(0,3).map(({e,n})=>`<p>一輪賞：「${esc(e.text)}」（「${tw(e)}」・${esc(nm(e.by))}さん・花びら${n}枚）</p>`).join('')}
-  <p class="mute">${md(ws-WK)}〜${md(ws-864e5)}につけた蕾が集めた花びらから、そっと選ばれます。</p></div></details>`;
-}
-function vToday(){
-  const t=todayTopic();
-  if(!t)return `<div class="hero"><span class="lab">今日の種</span><div class="word">―</div><p class="mute">種がまだありません。種一覧からまいてみましょう。</p></div>`;
-  return `<div class="hero"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><svg class="bloom2" aria-hidden="true"><use href="#fl"/></svg><span class="stamp" aria-hidden="true">今日</span><span class="lab">今日の種・${todayStr().replace(/-/g,'/')}</span><div class="word">${esc(t.word)}</div><p class="mute">蕾が${entOf(t.id).length}つついています。あなたならどう言い換えますか？</p></div>${awardHTML()}${entList(t.id)}`;
-}
+  <ul class="ent">${top.map(e=>entCard(e)).join('')||`<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>${tagF?'このニュアンスの蕾はまだありません':'まだ蕾がついていません。最初の蕾をつけてみましょう'}</li>`}</ul>
+  ${!isOpen&&rest>0?`<button class="budbtn" data-openbud="${esc(k)}"><span class="budart" aria-hidden="true"><svg class="b1"><use href="#bud"/></svg><svg class="b2"><use href="#fl"/></svg></span><span>あと${rest}つの蕾<small>押すと見られます</small></span></button>`:''}`}
 function stage(n){return n>=6?['s3','花畑']:n>=3?['bud','蕾']:n>=1?['sprout','芽']:['seed','種']}
-let winners=new Set(),budWin=new Set();function calcWinners(){const lw=weekStart(Date.now())-WK;winners=new Set(peopleOf(lw).map(r=>r.id));budWin=new Set(budsOf(lw).slice(0,3).map(x=>x.e.id))}
-const badge=id=>winners.has(id)?'<svg class="wmark" role="img" aria-label="先週の花束賞"><title>先週の花束賞</title><use href="#fl"/></svg>':'';
-function dupHTML(w){const t=dupOf(w);return t?`「${esc(t.word)}」はもう種としてまかれています。<button type="button" class="link" data-topic="${esc(t.id)}">その種を見る</button>`:''}
-const CATS=['動き','感情','表情','情景','物','概念','音・声','その他'];
-let catF=null;
-const catOf=t=>CATS.includes(t.cat)?t.cat:'その他';
-function myStats(){const mine=rawE.filter(e=>e.by===me);const flowers=mine.reduce((n,e)=>n+likeCount(e.id),0);
-  const days=new Set(mine.map(e=>{const d=new Date(e.at);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}));
-  const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  let cur=0;const d=new Date();if(!days.has(key(d)))d.setDate(d.getDate()-1);while(days.has(key(d))){cur++;d.setDate(d.getDate()-1)}
-  let best=0,run=0,prev=null;for(const k of [...days].sort()){const t=new Date(k+'T00:00:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t}
-  return {mine,flowers,cur,best,todayDone:days.has(key(new Date()))}}
-let gsub='mine';
-function vGarden(){
-  if(!me)return '<div class="notice" style="display:grid;gap:10px"><span>ログインかゲストで参加すると、自分の庭が見られます。蕾をつけたり、花びらを贈ったりもできるようになります。</span><button class="pri" data-login="1">参加する</button></div>';
-  const s=myStats(),es=[...s.mine].sort((a,b)=>b.at-a.at);
-  return `<div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div><h2 style="font:700 22px 'Shippori Mincho',serif;margin:0 0 2px;letter-spacing:.1em"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>自分の庭</h2><p class="mute" style="margin:0">つけた蕾と押し花、集まった花びらの記録です。</p></div></div>
-  <div class="gstats"><div><b>${s.flowers}</b><span>もらった花びら</span></div><div><b>${s.mine.length}</b><span>つけた蕾</span></div><div><b>${s.mine.filter(e=>likeCount(e.id)>=FULL).length}</b><span>満開になった蕾</span></div><div><b>${s.cur}<small style="font-size:14px">日</small></b><span>連続記録（最長${s.best}日）</span></div></div>
-  ${(()=>{const aw=myAwards();return `<div class="medals"><div class="lab2">受賞の記録</div>${aw.length?aw.map(a=>`<div class="medal"><svg aria-hidden="true"><use href="#fl"/></svg><div><b>${a.k}</b><span>${md(a.ws)}〜${md(a.ws+WK-864e5)}・${esc(a.d)}</span></div></div>`).join(''):'<p class="mute" style="margin:4px 0 0">まだ受賞はありません。花束賞や一輪賞をとると、ここに証が残ります。</p>'}</div>`})()}
-  ${s.cur&&!s.todayDone?'<p class="mute" style="margin:-6px 0 12px;text-align:center">今日も蕾をつけると、記録がつながります。</p>':''}
-  ${auth&&auth.currentUser&&auth.currentUser.isAnonymous?`<div class="guestnote"><span>いまは<b>ゲスト</b>で参加しています。ゲストのままだと、別のスマホやブラウザ、履歴を消したあとには、この記録に戻れません。</span><button class="pri" data-linkg="1">Googleアカウントにつなげて記録を残す</button></div>`:''}
-  <details class="nickd"${myNick()?'':' open'}><summary>ニックネーム${myNick()?'：<b class="who">'+esc(myNick())+'</b>（変える）':'を決める'}</summary><form class="add" id="nickF" style="margin:8px 0 0">${nickRow(true)}<button class="pri">保存する</button><p class="mute" style="margin:0">つけた蕾や種に表示される名前です。Googleアカウントの名前は表示されません。</p></form></details>
-  <div class="bar" style="margin:16px 0 12px"><span class="seg"><button data-gsub="mine" aria-pressed="${gsub==='mine'}">つけた蕾 ${s.mine.length}</button><button data-gsub="saved" aria-pressed="${gsub==='saved'}">押し花帳 ${saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean).length}</button></span></div>
-  ${gsub==='saved'?`<p class="mute" style="margin:0 0 10px">☆を押した蕾が、押し花になってここに挟まれます。あなただけに見えます。</p><ul class="ent">${saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean).map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ押し花はありません</li>'}`:`<ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ蕾をつけていません</li>'}`}
-  </ul><p class="mute" style="margin:24px 0 0;font-size:12px;text-align:center">あなたのID：<span style="user-select:all">${esc(me)}</span>　<button class="link" data-logout="1">ログアウト</button></p><ul></ul>`;
+function heroTools(t){const th=!!my('thanks')[t.id],tn=Object.values(S.thanks).filter(m=>m[t.id]).length;
+  return `<div class="htool">${S.shareOK?`<button data-share="t" data-id="${esc(t.id)}">この種を共有</button>`:''}${t.by&&t.by!==ME?`<button class="${th?'on':''}" data-thanks="${esc(t.id)}" aria-pressed="${th}">${th?'お礼を送りました':'種をまいた人にお礼'}</button>`:''}${t.by===ME&&tn?`<span class="mute" style="align-self:center">お礼 ${tn}件（あなただけに表示）</span>`:''}</div>`}
+
+/* ---------- 今日の種（スワイプ） ---------- */
+let deck=null,deckI=0,slide='';
+function buildDeck(){const t=todayTopic();if(!t){deck=[];return}const rest=plainT().filter(x=>x.id!==t.id).map(x=>{const n=entOf(x.id).length,w=1+2/(1+n);return {id:x.id,k:Math.pow(Math.random(),1/w)}}).sort((a,b)=>b.k-a.k).map(x=>x.id);deck=[t.id,...rest];deckI=0}
+function awardLine(){const ws=weekStart(Date.now())-WK,ps=peopleOf(ws),bs=budsOf(ws);
+  return `<details class="award"><summary><svg class="ic" aria-hidden="true"><use href="#b-crown"/></svg><span>先週の花冠 ${ps.length?ps.map(r=>`<b class="who">${esc(nick(r.id))}</b>さん`).join('・'):'なし'}　一輪挿し ${bs.length?`「${esc(bs[0].e.text)}」`:'なし'}</span></summary>
+  <div class="awd">${ps.length?`<p><svg class="ic" style="width:16px;height:16px" aria-hidden="true"><use href="#b-crown"/></svg>花冠：${ps.map(r=>`${esc(nick(r.id))}さん`).join('・')}（花びら${ps[0].n}枚）</p>`:'<p>花冠：先週は該当なし</p>'}
+  ${bs.length?bs.map(({e,n})=>`<p><svg class="ic" style="width:16px;height:16px" aria-hidden="true"><use href="#b-vase"/></svg>一輪挿し：「${esc(e.text)}」（${esc(nick(e.by))}さん・花びら${n}枚）</p>`).join(''):'<p>一輪挿し：先週は該当なし</p>'}
+  <p class="mute">${md(ws)}〜${md(ws+WK-DAY)}につけた蕾が集めた花びらから、自動で選ばれます。</p></div></details>`}
+function vToday(){
+  if(!deck||deck.length!==plainT().length)buildDeck();if(!deck.length)return '<div class="hero"><span class="lab">今日の種</span><div class="word">―</div></div>';
+  const t=S.topics.find(x=>x.id===deck[deckI])||todayTopic();const isToday=deckI===0;const n=entOf(t.id).length;
+  const h=`<div class="deck" id="deck"><button class="arw l" data-deck="-1" aria-label="前の種">‹</button><button class="arw r" data-deck="1" aria-label="次の種">›</button>
+  <div class="hero ${slide}" data-tid="${esc(t.id)}"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><svg class="bloom2" aria-hidden="true"><use href="#fl"/></svg>${isToday?'<span class="stamp" aria-hidden="true">今日</span>':''}<span class="lab">${isToday?'今日の種・'+todayStr().replace(/-/g,'/'):'ほかの種・'+(deckI+1)+'/'+deck.length}</span><div class="word">${esc(t.word)}</div><p class="mute" style="margin:0">${t.by?who(t.by)+'がまいた種・':''}蕾が${n}つ${n===0?'。最初の蕾をつけてみませんか？':''}</p>${heroTools(t)}</div></div>
+  <p class="deckhint">← 左右にスワイプすると、ほかの種に移れます →</p>`;
+  slide='';return h+awardLine()+entList(t.id)+`<div class="kujiwrap"><svg class="kujiic" viewBox="0 0 60 80" aria-hidden="true"><use href="#bud"/></svg><div><b>蕾のくじ</b><span class="mute">どの種のどんな蕾が咲くかは、引いてのお楽しみ</span></div><button class="pri" data-kuji="1">引く</button></div>`;
 }
-function hotSeeds(){const since=Date.now()-WK;const m={};
-  for(const e of entries){if(!(e.at>=since))continue;const r=m[e.tid]||(m[e.tid]={n:0,u:new Set(),p:0});r.n++;r.u.add(e.by);r.p+=likeCount(e.id)}
-  return Object.entries(m).map(([tid,r])=>({t:topics.find(x=>x.id===tid),n:r.n,u:r.u.size,p:r.p,s:r.n*2+r.u.size*3+r.p})).filter(x=>x.t).sort((a,b)=>b.s-a.s).slice(0,6)}
+/* ---------- 種一覧・検索 ---------- */
+let listQ='',catF=null,lsort='new';
+function hotSeeds(){const since=Date.now()-WK,tt=todayTopic();const m={};
+  for(const e of visE()){if(!(e.at>=since))continue;const tp=S.topics.find(x=>x.id===e.tid);if(!tp||tp.hk||(tt&&tp.id===tt.id))continue;const r=m[e.tid]||(m[e.tid]={n:0,u:new Set(),p:0});r.n++;r.u.add(e.by);r.p+=likeCount(e.id)}
+  return Object.entries(m).map(([tid,r])=>({t:S.topics.find(x=>x.id===tid),n:r.n,u:r.u.size,p:r.p,s:r.n*2+r.u.size*3+r.p})).filter(x=>x.t).sort((a,b)=>b.s-a.s).slice(0,6)}
 function hotHTML(){const hs=hotSeeds();if(!hs.length)return '';
-  return `<section class="hot"><div class="hoth"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><b>にぎわっている種</b><span class="mute">この7日間で、たくさん蕾がついた種</span></div>
+  return `<section class="hot"><div class="hoth"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><b>にぎわっている種</b><span class="mute">この7日間で蕾がたくさんついた種（今日の種はのぞく）</span></div>
   <div class="hrow">${hs.map(x=>{const [s]=stage(entOf(x.t.id).length);return `<button data-topic="${esc(x.t.id)}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(x.t.word)}</b><span>蕾${x.n}つ・${x.u}人</span><span>花びら${x.p}枚</span></button>`}).join('')}</div></section>`}
+const dupOf=w=>norm(w)?S.topics.find(t=>norm(t.word)===norm(w)):null;
+function dupHTML(w){const t=dupOf(w);return t?`「${esc(t.word)}」はもう種としてまかれています。<button type="button" class="link" data-topic="${esc(t.id)}">その種を見る</button>`:''}
+let sMode='all';
+function searchHTML(q){const nq=norm(q);
+  const ts=plainT().filter(t=>norm(t.word).includes(nq));
+  const es=visE().filter(e=>norm(e.text).includes(nq)||norm(e.ex||'').includes(nq));
+  const ps=Object.keys(S.users).filter(id=>(owner()||!isBan(id))&&norm(nick(id)).includes(nq));
+  const all=sMode==='all',lim=all?3:999;
+  const more=(m,n)=>all&&n>lim?`<button class="link" data-smode="${m}">${n}件すべて見る</button>`:'';
+  const tH=()=>`${all?`<h3>種 ${ts.length}</h3>`:''}${ts.length?`<div class="pseeds">${ts.slice(0,all?6:999).map(t=>`<button data-topic="${esc(t.id)}">${esc(t.word)}<small class="mute">・蕾${entOf(t.id).length}</small></button>`).join('')}</div>${all&&ts.length>6?`<button class="link" data-smode="seed">${ts.length}件すべて見る</button>`:''}`:'<p class="mute">見つかりません</p>'}`;
+  const eH=()=>`${all?`<h3>蕾 ${es.length}</h3>`:''}${es.length?`<ul class="ent">${es.slice(0,lim).map(e=>entCard(e,true)).join('')}</ul>${more('bud',es.length)}`:'<p class="mute">見つかりません</p>'}`;
+  const pH=()=>`${all?`<h3>人 ${ps.length}</h3>`:''}${ps.length?`<div class="people">${ps.slice(0,all?6:999).map(id=>`<button data-person="${esc(id)}">${esc(nm(id))}</button>`).join('')}</div>${all&&ps.length>6?`<button class="link" data-smode="person">${ps.length}件すべて見る</button>`:''}`:'<p class="mute">見つかりません</p>'}`;
+  const seg=`<div class="bar" style="margin:0 0 8px"><span class="seg">${[['all','すべて'],['seed','種 '+ts.length],['bud','蕾 '+es.length],['person','人 '+ps.length]].map(([m,l])=>`<button data-smode="${m}" aria-pressed="${sMode===m}">${l}</button>`).join('')}</span></div>`;
+  return seg+`<div class="sres">${all?tH()+pH()+eH():sMode==='seed'?tH():sMode==='bud'?eH():pH()}</div>`}
 function vList(){
-  const q=listQ.trim(); let ts=[...topics].sort((a,b)=>b.at-a.at); if(q)ts=ts.filter(t=>t.word.includes(q)); if(catF)ts=ts.filter(t=>catOf(t)===catF);
-  return `${hotHTML()}${isBan(me)?banNote:''}<form class="add" id="topicF" style="margin-top:0"${isBan(me)?' hidden':''}><h3><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>種をまく</h3>${nickRow()}<input name="word" maxlength="30" placeholder="言い換えたい言葉（例：笑う）" required aria-label="お題の言葉" value="${esc(dr('__topic').text)}"><div class="cats" role="group" aria-label="分類">${CATS.map(c=>`<button type="button" class="chip" data-tcat="${c}" aria-pressed="${(dr('__topic').cat||'その他')===c}">${c}</button>`).join('')}</div><p class="dup" id="dupMsg" aria-live="polite">${dupHTML(dr('__topic').text)}</p><button class="pri" id="topicBtn"${dupOf(dr('__topic').text)?' disabled':''}>まく</button></form>
+  const q=listQ.trim();
+  const ph={all:'種・蕾・人をまとめてさがす',seed:'種をさがす',bud:'蕾（言い換え・例文）をさがす',person:'人（ニックネーム）をさがす'}[sMode];
+  const top=`<div class="bar" style="margin-top:0;margin-bottom:6px"><input id="listQ" placeholder="${ph}" value="${esc(q)}" aria-label="${ph}"></div>${q?'':`<div class="bar" style="margin:0 0 10px"><span class="seg">${[['all','すべて'],['seed','種'],['bud','蕾'],['person','人']].map(([m,l])=>`<button data-smode="${m}" aria-pressed="${sMode===m}">${l}</button>`).join('')}</span></div>`}`;
+  if(q)return top+searchHTML(q);
+  let ts=plainT();if(catF)ts=ts.filter(t=>t.cat===catF);
+  ts.sort(lsort==='few'?(a,b)=>entOf(a.id).length-entOf(b.id).length||b.at-a.at:(a,b)=>b.at-a.at);
+  return `${top}${hotHTML()}${isBan(ME)?banNote:''}<form class="add" id="topicF"${isBan(ME)?' hidden':''}><h3><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>種をまく</h3><input name="word" maxlength="30" placeholder="言い換えたい言葉（例：笑う）" required aria-label="お題の言葉" value="${esc(dr('__topic').text)}"><div class="cats" role="group" aria-label="分類">${CATS.map(c=>`<button type="button" class="chip" data-tcat="${c}" aria-pressed="${(dr('__topic').cat||'その他')===c}">${c}</button>`).join('')}</div><p class="dup" id="dupMsg" aria-live="polite">${dupHTML(dr('__topic').text)}</p><button class="pri" id="topicBtn"${dupOf(dr('__topic').text)?' disabled':''}>まく</button></form>
+  <div class="bar"><span class="seg"><button data-lsort="new" aria-pressed="${lsort==='new'}">新しい順</button><button data-lsort="few" aria-pressed="${lsort==='few'}">まだ蕾がない順</button></span></div>
   <div class="bar cats">${['すべて',...CATS].map(c=>`<button class="chip" data-catf="${c}" aria-pressed="${(catF||'すべて')===c}">${c}</button>`).join('')}</div>
-  <div class="bar"><input id="listQ" placeholder="種を探す" value="${esc(q)}" aria-label="種を探す"></div>
-  <div class="fdiv" aria-hidden="true" style="margin:14px 0 0"><svg><use href="#sprig"/></svg></div><div class="topics">${ts.map(t=>`${(()=>{const n=entOf(t.id).length,[s,l]=stage(n);return `<button data-topic="${esc(t.id)}" class="st-${s}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(t.word)}</b><span>${l}・蕾${n}つ</span><span class="catl">${catOf(t)}</span></button>`})()}`).join('')||'<p class="empty" style="grid-column:1/-1"><svg aria-hidden="true"><use href="#fl"/></svg>見つかりません</p>'}</div>`;
-}
-function vSaved(){
-  const es=saved.map(id=>entries.find(e=>e.id===id)).filter(Boolean);
-  return `<div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div><h2 style="font:700 22px 'Shippori Mincho',serif;margin:0 0 2px;letter-spacing:.1em">${'<svg class="ic" aria-hidden="true"><use href="#fl"/></svg>'}押し花帳</h2><p class="mute" style="margin:0">☆を押した蕾が、押し花になってここに挟まれます。あなただけに見えます。</p></div></div><ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>まだ押し花はありません</li>'}</ul>`;
-}
-function vTopic(){
-  const t=topics.find(x=>x.id===topicId); if(!t)return '<p class="empty">種が見つかりません</p>';
-  return `<button class="back" data-go="list">← 種一覧</button><div class="hero"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><svg class="bloom2" aria-hidden="true"><use href="#fl"/></svg><span class="lab">種・${t.by?esc(nm(t.by))+'がまきました':'はじめからある種'}</span><div class="word">${esc(t.word)}</div><p class="mute">蕾${entOf(t.id).length}つ・分類：${catOf(t)}</p>${(owner||t.by===me)?`<div class="cats" style="margin-top:8px">${CATS.map(c=>`<button class="chip" data-setcat="${c}" aria-pressed="${catOf(t)===c}">${c}</button>`).join('')}</div>`:''}</div>${entList(t.id)}${(owner||(t.by===me&&!entOf(t.id).length))?`<p style="text-align:right"><button class="del" data-deltopic="${esc(t.id)}">この種を削除${entOf(t.id).length?`（ついた蕾${entOf(t.id).length}つも消えます）`:''}</button></p>`:''}`;
-}
-function render(){calcWinners();
-  const a=document.activeElement; const keep=a&&a.closest&&a.closest('form')?null:1;
-  if(!keep)return; // 入力中は描き直さない
-  for(const v of ['today','list','saved','garden','topic'])$('#v-'+v).hidden=v!==view;
-  $('#tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===(view==='topic'?'list':view)));
-  const html={today:vToday,list:vList,saved:vSaved,garden:vGarden,topic:vTopic}[view]();
-  $('#v-'+view).innerHTML=html;
-}
-let pending=false;function soon(){if(pending||blooming)return;pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+  <div class="topics">${ts.map(t=>{const n=entOf(t.id).length,[s,l]=stage(n);return `<button data-topic="${esc(t.id)}" class="st-${s}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(t.word)}</b><span>${l}・蕾${n}つ</span><span class="catl">${t.cat}</span></button>`}).join('')||'<p class="empty" style="grid-column:1/-1">見つかりません</p>'}</div>`}
+let topicId=null;
+function vTopic(){const t=S.topics.find(x=>x.id===topicId);if(!t)return '<p class="empty">種が見つかりません</p>';
+  return `<button class="back" data-go="list">← 種一覧</button><div class="hero" data-tid="${esc(t.id)}"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><span class="lab">種・${t.by?who(t.by)+'がまきました':'はじめからある種'}</span><div class="word">${esc(t.word)}</div><p class="mute" style="margin:0">蕾${entOf(t.id).length}つ・分類：${t.cat}</p>${heroTools(t)}</div>${entList(t.id,!!t.hk)}`}
+/* ---------- 人の庭 ---------- */
+let personId=null,psort='new';
+function vPerson(){const id=personId;if(!S.users[id])return '<p class="empty">見つかりません</p>';
+  let es=visE().filter(e=>e.by===id);es.sort(psort==='pop'?(a,b)=>likeCount(b.id)-likeCount(a.id)||b.at-a.at:(a,b)=>b.at-a.at);
+  const ts=plainT().filter(t=>t.by===id);const bs=badgesOf(id);
+  return `<button class="back" data-go="back">← もどる</button><div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div style="width:100%"><div class="pname"><b style="${isWin(id)?'color:var(--hanaInk)':''}">${esc(nick(id))}</b>${badgeHTML(id)}${isBan(id)?'<span class="banl">BAN中</span>':''}</div><p class="pstat">${esc(nick(id))}さんの庭・蕾 ${es.length}個・まいた種 ${ts.length}個</p>${id===ME?'<p class="mute" style="margin:4px 0 0">ほかの人からは、このように見えます。<button class="link" data-go="garden">自分の庭へ</button></p>':''}</div></div>
+  ${bs.length?`<div class="medals"><div class="lab2">受賞の証</div>${medalsHTML(bs,false)}</div>`:''}
+  ${ts.length?`<div class="lab2">まいた種</div><div class="pseeds">${ts.map(t=>`<button data-topic="${esc(t.id)}">${esc(t.word)}</button>`).join('')}</div>`:''}
+  <div class="bar"><span class="seg"><button data-psort="new" aria-pressed="${psort==='new'}">新しい順</button><button data-psort="pop" aria-pressed="${psort==='pop'}">花びらの多い順</button></span></div>
+  <ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block">まだ蕾はありません</li>'}</ul>`}
+/* ---------- 自分の庭 ---------- */
+let gsub='mine';
+function inbox(){const mine=new Set(S.entries.filter(e=>e.by===ME).map(e=>e.id)),myT=new Set(S.topics.filter(t=>t.by===ME).map(t=>t.id));const out=[];
+  for(const [u,m] of Object.entries(S.likes)){if(u===ME||isBan(u))continue;for(const [id,at] of Object.entries(m))if(mine.has(id))out.push({u,id,at,k:'petal'})}
+  for(const [u,m] of Object.entries(S.hag)){if(u===ME||isBan(u))continue;for(const [id,ks] of Object.entries(m))if(mine.has(id))for(const [k,at] of Object.entries(ks))out.push({u,id,at,k:'hag',h:k})}
+  for(const [u,m] of Object.entries(S.used)){if(u===ME||isBan(u))continue;for(const [id,at] of Object.entries(m))if(mine.has(id))out.push({u,id,at,k:'used'})}
+  for(const [u,m] of Object.entries(S.thanks)){if(u===ME||isBan(u))continue;for(const [id,at] of Object.entries(m))if(myT.has(id))out.push({u,id,at,k:'thanks'})}
+  return out.sort((a,b)=>b.at-a.at)}
+function inboxRow(x){const e=S.entries.find(y=>y.id===x.id),t=S.topics.find(y=>y.id===x.id);const tx=e?`「${esc(e.text)}」`:t?`種「${esc(t.word)}」`:'';
+  const ic=x.k==='petal'?'<svg aria-hidden="true"><use href="#fl"/></svg>':x.k==='hag'?leaf:x.k==='used'?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="var(--hana)" stroke-width="2"/></svg>':'<svg aria-hidden="true"><use href="#seed"/></svg>';
+  const what=x.k==='petal'?'花びらが届きました':x.k==='hag'?`葉書「${x.h}」が届きました`:x.k==='used'?'「使いました」が届きました':'種にお礼が届きました';
+  return `<li>${ic}<div>${x.at>seenBefore?'<span class="newl">新着</span>':''}${tx}に<button class="whob" data-person="${esc(x.u)}">${esc(nick(x.u))}</button>さんから${what}<span class="mute">${x.at>1?'・'+ago(x.at):'・テスト期間'}</span></div></li>`}
+let inboxAll=false;let medalOpen=false;const MED=3;
+function medalsHTML(bs,withNote){const row=b=>`<div class="medal"><svg aria-hidden="true"><use href="#${bsym(b)}"/></svg><div><b>${esc(blabel(b))}</b><span>${bspan(b.ws,b.month)}${b.k==='crown'&&!withNote?'':'・'+esc(b.d)}</span></div></div>`;
+  const shown=medalOpen?bs:bs.slice(0,MED),rest=bs.length-MED;
+  return shown.map(row).join('')+(rest>0?`<button class="link" data-medal="1" style="justify-self:start">${medalOpen?'閉じる':`ほかの証 ${rest}個を見る（全${bs.length}個）`}</button>`:'')}
+function vGarden(){
+  if(!ME)return '<div class="notice" style="display:grid;gap:10px"><span>ログインかゲストで参加すると、自分の庭が見られます。蕾をつけたり、花びらや葉書を贈ったりもできるようになります。</span><button class="pri" data-login="1">参加する</button></div>';
+  const mine=S.entries.filter(e=>e.by===ME).sort((a,b)=>b.at-a.at);const flowers=mine.reduce((n,e)=>n+likeCount(e.id),0);
+  const ib=inbox(),bs=badgesOf(ME);const savedList=S.entries.filter(e=>my('saves')[e.id]&&(owner()||!isBan(e.by)));
+  return `<div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div><h2 style="font:700 22px 'Shippori Mincho',serif;margin:0 0 2px;letter-spacing:.1em"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>自分の庭</h2><p class="mute" style="margin:0">${esc(myNick())}さんの庭。<button class="link" data-person="${ME}">ほかの人からの見え方</button></p></div></div>
+  <div class="gstats"><div><b>${mine.length}</b><span>つけた蕾</span><span class="only">みんなに見える</span></div><div><b>${flowers}</b><span>もらった花びら</span><span class="only">あなただけ</span></div><div><b>${mine.filter(e=>likeCount(e.id)>=FULL).length}</b><span>満開になった蕾</span><span class="only">あなただけ</span></div></div>
+  <div class="inbox"><div class="lab2">届いたもの</div>${ib.length?`<ul>${(inboxAll?ib:ib.slice(0,6)).map(inboxRow).join('')}</ul>${ib.length>6&&!inboxAll?`<button class="link" data-inbox="1">もっと見る（全${ib.length}件）</button>`:''}`:'<p class="mute" style="margin:4px 0 0">まだ届いたものはありません。</p>'}</div>
+  <div class="medals"><div class="lab2">受賞の証</div>${bs.length?medalsHTML(bs,true)+'<p class="mute" style="margin:0;font-size:12px">名前の横には、新しい証が2つまで並びます。</p>':'<p class="mute" style="margin:4px 0 0">まだ証はありません。</p>'}</div>
+  <details class="nickd"><summary>ニックネーム：<b class="who">${esc(myNick())}</b>（変える）</summary><form class="add" id="nickF" style="margin:8px 0 0"><input name="nick" maxlength="20" value="${esc(myNick())}" aria-label="ニックネーム" required><button class="pri">保存する</button><p class="mute" style="margin:0">つけた蕾や種に表示される名前です。Googleアカウントの名前は表示されません。</p></form></details>
+  <div class="bar" style="margin:16px 0 12px"><span class="seg"><button data-gsub="mine" aria-pressed="${gsub==='mine'}">つけた蕾 ${mine.length}</button><button data-gsub="saved" aria-pressed="${gsub==='saved'}">押し花帳 ${savedList.length}</button></span></div>
+  ${gsub==='saved'?`<p class="mute" style="margin:0 0 10px">栞を押した蕾が、押し花になってここに挟まれます。メモも書けます。どちらもあなただけに見えます。</p><ul class="ent">${savedList.map(e=>entCard(e,true,true)).join('')||'<li class="empty" style="display:block">まだ押し花はありません</li>'}</ul>`:`<ul class="ent">${mine.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block">まだ蕾をつけていません</li>'}</ul>`}
+  ${isAnon?`<div class="guestnote" style="margin-top:18px"><span>いまは<b>ゲスト</b>で参加しています。ゲストのままだと、別のスマホやブラウザ、履歴を消したあとには、この記録に戻れません。</span><button class="pri" data-linkg="1">Googleアカウントにつなげて記録を残す</button></div>`:''}
+  <p class="mute" style="margin:24px 0 0;font-size:12px;text-align:center">あなたのID：<span style="user-select:all">${esc(ME)}</span>　<button class="link" data-logout="1">ログアウト</button></p>`}
+/* ---------- 花会（2027年から・先取り） ---------- */
+function vHanakai(){const cur=S.topics.find(t=>t.hk==='cur'),prev=S.topics.find(t=>t.hk==='prev');const m=new Date().getMonth()+1,pm=m===1?12:m-1;
+  const aw=prev?hkAwards(prev):[];
+  const intro=S.hkSeen?'':`<div class="guestnote" style="border-color:var(--hana)"><b style="font:800 16px 'Shippori Mincho',serif">花会（はなかい）とは</b><span>月に一度のお楽しみです。運営が出す特別な種に、ひとり1つだけ蕾をつけられます。</span><span>月末には、葉書の種類ごとの賞（情景賞・笑った賞など8つ）と、花びらをいちばん集めた「満開賞」が自動で決まります。同じ数ならどちらも受賞です。</span><span>受賞した蕾には証がつき、名前の横と庭に飾られます。その月の蕾はすべて、月末に1つの花束として残ります。</span><button class="pri" data-hkseen="1">わかった</button></div>`;
+  return intro+`<div class="hk" data-tid="${cur?esc(cur.id):''}"><span class="lab2">${m}月の花会の種</span><div class="word">${cur?esc(cur.word):'―'}</div><p class="mute" style="margin:0">ひとり1つだけ蕾をつけられます。賞は月末に決まります。</p></div>
+  ${cur?entList(cur.id,true):''}
+  ${prev?`<div class="medals" style="margin-top:18px"><div class="lab2">${pm}月の花会「${esc(prev.word)}」の賞</div><div class="awl">${aw.map(a=>`<div class="awi"><svg aria-hidden="true"><use href="#${a.k==='mankai'?'b-mankai':'b-leaf'}"/></svg><div><b>${a.k==='mankai'?'満開賞':esc(a.k.slice(3))+'賞'}</b>「${esc(a.e.text)}」・${esc(nick(a.e.by))}さん（${a.k==='mankai'?'花びら':'葉書'}${a.n}）</div></div>`).join('')||'<p class="mute">該当なし</p>'}</div><p class="mute" style="margin:0;font-size:12px">同じ数で並んだときは、どちらも受賞です。</p></div>
+  <div class="lab2" style="margin-top:14px">${pm}月の花束（みんなの蕾）</div><ul class="ent" style="margin-top:6px">${entOf(prev.id).map(e=>entCard(e)).join('')}</ul>`:''}`}
+
+/* ---------- 描画 ---------- */
+let view='today',prevView='today';
+function render(){bcache=null;const lw=weekStart(Date.now())-WK;lastWeekVase=new Set(badgesOf?budsOf(lw).map(x=>x.e.id):[]);
+  const a=document.activeElement;if(a&&a.closest&&a.closest('main form')&&!a.closest('#nickF'))return;
+  for(const v of ['today','list','hanakai','garden','topic','person'])$('#v-'+v).hidden=v!==view;
+  $('#tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===(view==='topic'||view==='person'?'':view)));
+  $('#tabs [data-v=hanakai]').hidden=!S.hanakai;
+  if(view==='garden'&&ME&&prefsLoaded&&Date.now()-S.inboxSeen>60000){seenBefore=S.inboxSeen;S.inboxSeen=Date.now();pushPrefs()}
+  $('#notice').hidden=loaded;
+  const un=ME&&prefsLoaded?inbox().filter(x=>x.at>S.inboxSeen).length:0;const gb=$('#tabs [data-v=garden]');gb.innerHTML='自分の庭'+(un?`<span class="tdot" aria-label="新しく届いたものが${un}件あります"></span>`:'');
+  $('#v-'+view).innerHTML={today:vToday,list:vList,hanakai:vHanakai,garden:vGarden,topic:vTopic,person:vPerson}[view]();
+  document.body.classList.toggle('tidy',tidy);$('#tidyBand').hidden=!tidy;
+  $('#admBtn').hidden=!owner();$('#tidyBtn').hidden=!owner();$('#tidyBtn').setAttribute('aria-pressed',tidy);$('#tidyBtn').textContent=tidy?'片付けモードを終える':'片付けモード';
+  showBand();if(!$('#adm').hidden)admUI();}
 function forceRender(){const a=document.activeElement;if(a&&a.blur)a.blur();render()}
+function go(v){if(v==='hanakai')S.hkBand=true;if(v!=='person')prevView=v;view=v;tagF=null;forceRender();scrollTo(0,0)}
+function showBand(){const b=$('#band');const hk=S.hanakai&&!S.hkBand&&view!=='hanakai';b.hidden=!S.notice&&!hk;
+  b.innerHTML=(S.notice?`<div><svg aria-hidden="true"><use href="#fl"/></svg>${esc(S.notice)}</div>`:'')+(hk?`<div><svg aria-hidden="true"><use href="#b-mankai"/></svg>${new Date().getMonth()+1}月の花会が始まりました　<button class="link" data-hkgo="1" style="min-height:24px;font-size:12px">花会を見る</button></div>`:'')}
 
 /* ---------- 操作 ---------- */
-const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function askLogin(){openLogin()}
-function askNick(){const d=$('#nickDlg');d.querySelector('input').value=drafts.__nick||'';try{d.showModal()}catch(e){d.setAttribute('open','')}}
-async function write(fn,ok,opt){if(!me){askLogin();return false}if(!(opt&&opt.nonick)&&!myNick()){askNick();return false}
-  try{await fn();if(ok)toast(ok);return true}catch(e){toast(isBan(me)?'このアカウントは投稿が止められています':'うまく保存できませんでした。時間をおいてもう一度お試しください');return false}}
-document.addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.closest('#tabs')){view=b.dataset.v;tagF=null;forceRender();scrollTo(0,0);return}
-  if(b.dataset.go){view=b.dataset.go;forceRender();return}
-  if(b.dataset.topic){if(b.closest('#topicF')){delete drafts.__topic}topicId=b.dataset.topic;view='topic';tagF=null;forceRender();scrollTo(0,0);return}
-  if(b.dataset.tcat){dr('__topic').cat=b.dataset.tcat;b.parentElement.querySelectorAll('[data-tcat]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
-  if(b.dataset.catf){catF=b.dataset.catf==='すべて'?null:b.dataset.catf;forceRender();return}
-  if(b.dataset.setcat){const t=rawT.find(x=>x.id===topicId);if(t)await write(()=>db.doc('topics/'+t.id).set({...Object.fromEntries(Object.entries(t).filter(([k])=>k!=='id')),cat:b.dataset.setcat}),'分類を変えました');return}
-  if(b.dataset.login){openLogin();return}
-  if(b.dataset.linkg){linkGoogle();return}
-  if(b.dataset.guestsw){const v=b.dataset.guestsw==='on';if(await write(()=>db.doc('mod/settings').set({guest:v}),v?'ゲスト参加をオンにしました':'ゲスト参加をオフにしました')){guestOK=v;admToday()}return}
-  if(b.dataset.logout){auth.signOut();return}
-  if(b.dataset.gsub){gsub=b.dataset.gsub;forceRender();return}
-  if(b.dataset.openbud){if(blooming)return;const k=b.dataset.openbud;b.classList.add('blooming');blooming=true;const go=()=>{blooming=false;opened.add(k);justOpened=k;forceRender()};if(matchMedia('(prefers-reduced-motion: reduce)').matches)go();else setTimeout(go,700);return}
-  if(b.dataset.edit){editing=b.dataset.edit;forceRender();const f=document.querySelector('.eform input');if(f)f.focus();return}
-  if(b.dataset.ecancel){editing=null;forceRender();return}
-  if(b.dataset.epick){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
-  if(b.dataset.sort){sort=b.dataset.sort;forceRender();return}
-  if(b.dataset.tagf){tagF=tagF===b.dataset.tagf?null:b.dataset.tagf;forceRender();return}
-  if(b.dataset.pick){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const f=b.closest('form');if(f&&f.dataset.tid){const d=dr(f.dataset.tid);d.tags=on?d.tags.concat(b.dataset.pick):d.tags.filter(x=>x!==b.dataset.pick)}return}
-  if(b.dataset.like){if(!me){askLogin();return}if(!myNick()){askNick();return}const id=b.dataset.like;const cur=myLikes();const next=cur.includes(id)?cur.filter(x=>x!==id):cur.concat(id);freshPetal=next.includes(id)?id:null;const prev=likes[me];likes[me]=next;forceRender();
-    if(!await write(()=>db.doc('likes/'+me).set({ids:next}))){likes[me]=prev;forceRender()}return}
-  if(b.dataset.save){if(!me){askLogin();return}if(!myNick()){askNick();return}const id=b.dataset.save;const prev=saved;saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);forceRender();
-    if(!await write(()=>db.doc('users/'+me+'/data/saves').set({ids:saved}),saved.includes(id)?'押し花帳に挟みました':'押し花帳から外しました')){saved=prev;forceRender()}return}
-  if(b.dataset.del){const id=b.dataset.del;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.textContent='もう一度押すと削除';setTimeout(()=>{b.dataset.sure='';b.classList.remove('sure');b.textContent='削除'},4000);return}
-    await write(()=>db.doc('entries/'+id).delete(),'削除しました');return}
-  if(b.dataset.deltopic){const id=b.dataset.deltopic;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.textContent='もう一度押すと削除';return}
-    b.disabled=true;const es=rawE.filter(e=>e.tid===id);let ok=true;for(const e of es){if(!await write(()=>db.doc('entries/'+e.id).delete())){ok=false;break}}
-    if(ok&&await write(()=>db.doc('topics/'+id).delete(),'種を削除しました')){view='list';forceRender()}return}
-  if(b.dataset.report){const id=b.dataset.report;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.textContent='もう一度押すと通報';setTimeout(()=>{b.dataset.sure='';b.classList.remove('sure');b.textContent='通報'},4000);return}
-    const next=myReports.concat(id);if(await write(()=>db.doc('reports/'+me).set({ids:next}),'持ち主に知らせました')){myReports=next;forceRender()}return}
-  if(b.dataset.mod){await modAct(b.dataset.mod,b.dataset.id,b);return}
+function needNick(){if(!ME){openLogin();return true}if(!myNick()){$('#nickDlg').querySelector('input').value='';openD('nickDlg');return true}return false}
+let pendingPost=null;
+function rateOK(kind){const now=Date.now(),ps=S.posts.filter(p=>p.k===kind&&p.at>now-DAY);
+  if(kind==='e'){if(ps.some(p=>p.at>now-10000)){toast('蕾は10秒にひとつまでです。少し待ってからつけてください');return false}if(ps.length>=100){toast('蕾は1日100個までです');return false}}
+  if(kind==='t'&&ps.length>=20){toast('種は1日20個までです');return false}return true}
+const hasNG=s=>NG.some(w=>norm(s).includes(norm(w)));
+function postEntry(f){const text=f.text.value.trim();if(!text)return;const tid=f.dataset.tid;const tp=S.topics.find(t=>t.id===tid);
+  if(needNick())return;if(isBan(ME)){toast('このアカウントは投稿が止められています');return}
+  if(hasNG(text+(f.ex.value||''))){toast('使えない言葉が含まれています');return}
+  if(tp&&tp.hk&&visE().some(e=>e.tid===tid&&e.by===ME)){toast('花会はひとり1つまでです');return}
+  if(!S.consent){pendingPost=f;openD('consentDlg');return}
+  if(!rateOK('e'))return;
+  const tags=[...f.querySelectorAll('[data-pick][aria-pressed=true]')].map(x=>x.dataset.pick);
+  const btn=f.querySelector('.pri');btn.disabled=true;
+  const bt=fs.batch();bt.set(fs.doc('entries/'+nid()),{tid,text,ex:f.ex.value.trim(),src:f.src.value.trim(),tags,by:ME,at:Date.now()});bt.set(fs.doc('users/'+ME+'/data/rate'),{last:firebase.firestore.FieldValue.serverTimestamp()});
+  bt.commit().then(()=>{S.posts.push({k:'e',at:Date.now()});LS('posts',S.posts.slice(-200));delete drafts[tid];formOpen.delete(tid);sort='new';toast('蕾がつきました');forceRender()}).catch(err=>{btn.disabled=false;failToast(err)})}
+function share(kind,id){let text,hash;
+  if(kind==='b'){const e=S.entries.find(x=>x.id===id);const t=S.topics.find(x=>x.id===e.tid);text=`「${t.word}」の言い換え「${e.text}」`;hash='#bud-'+id}
+  else{const t=S.topics.find(x=>x.id===id);text=`種「${t.word}」に蕾をつけてみませんか`;hash='#seed-'+id}
+  const url=location.href.split('#')[0]+hash;const full=text+' #ことのはのたば '+url;
+  const show=()=>sheet(`<b class="dh">共有する文</b><p style="margin:0;overflow-wrap:anywhere;user-select:all">${esc(full)}</p><p class="mute" style="margin:0">この文をコピーして、XやLINEに貼りつけてください。</p><button data-close="sheet">閉じる</button>`);
+  try{navigator.clipboard.writeText(full).then(()=>{toast('共有用の文とリンクをコピーしました（#ことのはのたば つき）')},show)}catch(e){show()}}
+function makeCard(id){const e=S.entries.find(x=>x.id===id),t=S.topics.find(x=>x.id===e.tid),SN=SS[curSeason];
+  const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1200,630);
+  g.fillStyle=SN.f;g.fillRect(0,0,1200,10);g.fillRect(0,620,1200,10);
+  const flower=(x,y,r,a)=>{g.save();g.translate(x,y);g.scale(r/50,r/50);g.fillStyle='#fff';for(let i=0;i<SN.n;i++){g.save();g.rotate(Math.PI*2/SN.n*i);g.fill(new Path2D(SN.p));g.restore()}g.beginPath();g.arc(0,0,SN.cr,0,7);g.fill();g.globalAlpha=a;g.fillStyle=SN.f;g.strokeStyle=SN.s;g.lineWidth=2;for(let i=0;i<SN.n;i++){g.save();g.rotate(Math.PI*2/SN.n*i);g.fill(new Path2D(SN.p));g.stroke(new Path2D(SN.p));g.restore()}g.beginPath();g.arc(0,0,SN.cr,0,7);g.fillStyle=SN.c;g.fill();g.stroke();g.restore()};
+  const hc=hagCount(e.id),ht=Object.values(hc).reduce((a,b)=>a+b,0);
+  const L=LEAVES[leafOf(mon)];const ps=[...L.svg.matchAll(/<path d="([^"]+)" fill="([^"]+)"( transform="[^"]*")?/g)].map(m=>({P:new Path2D(m[1]),c:m[2],t:!!m[3]}));
+    const leafAt=(x,y,sz,rot,a)=>{g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=a;g.scale(sz/20,sz/20);g.translate(-10,-10);for(const q of ps){g.save();if(q.t){g.translate(10,10.5);g.scale(.68,.68);g.translate(-10,-10.5)}g.fillStyle=q.c;g.fill(q.P);g.restore()}g.restore()};
+    let r=11;const R=()=>{r=(r*16807)%2147483647;return r/2147483647};
+    if(ht){const n=Math.min(6+ht*4,60);
+    for(let i=0;i<n;i++){const side=i%3;let x,y;if(side===0){x=R()*260;y=560+R()*80}else if(side===1){x=R()*1200;y=-10+R()*40}else{x=-10+R()*40;y=R()*630}
+      if(x>900&&y>520)continue;leafAt(x,y,26+R()*22+(ht>=8?10:0),R()*6.3,.55+R()*.35)}
+    if(ht>=8){g.save();g.strokeStyle=L.bd;g.lineWidth=3;g.globalAlpha=.8;g.beginPath();g.moveTo(0,600);g.bezierCurveTo(200,560,420,640,640,598);g.stroke();g.beginPath();g.moveTo(0,30);g.bezierCurveTo(240,0,480,60,760,22);g.stroke();g.restore()}}
+  const full=likeCount(e.id)>=FULL;
+  if(full){let r=7;const R=()=>{r=(r*16807)%2147483647;return r/2147483647};
+    const petal=(x,y,sz,rot,a)=>{g.save();g.translate(x,y);g.rotate(rot);g.scale(sz/50,sz/50);const P=new Path2D(SN.p);g.fillStyle='#fff';g.fill(P);g.globalAlpha=a;g.fillStyle=SN.f;g.strokeStyle=SN.s;g.lineWidth=2.5;g.fill(P);g.stroke(P);g.restore()};
+    for(let i=0;i<40;i++){const x=R()*1200,y=R()*630,z=18+R()*16,rt=R()*6.3,a=.35+R()*.3;if(x<860&&y>130&&y<370)continue;if(x>900&&y>520)continue;petal(x,y,z,rt,a)}
+    [[1080,110,130,.75],[960,40,70,.6],[1170,260,80,.6],[1030,300,95,.7],[1150,430,100,.7],[1000,470,60,.55],[860,610,50,.5],[30,600,70,.5],[110,30,45,.45],[640,24,40,.4],[760,610,45,.45],[900,170,50,.55],[1200,40,60,.5]].forEach(([x,y,r2,a])=>flower(x,y,r2,a));
+    }
+  else{flower(1060,140,150,.55);flower(940,520,70,.4)}
+  const F='"Shippori Mincho","Yu Mincho",serif';g.fillStyle='#777';g.font=`500 30px ${F}`;g.fillText(`「${t.word}」の言い換え`,80,120);
+  g.fillStyle='#151515';let fs=84;g.font=`800 ${fs}px ${F}`;while(g.measureText(e.text).width>900&&fs>40){fs-=4;g.font=`800 ${fs}px ${F}`}g.fillText(e.text,80,250);
+  if(e.ex){g.fillStyle='#555';g.font=`400 32px ${F}`;let s=e.ex,y=330;while(s&&y<460){let n=s.length;while(g.measureText(s.slice(0,n)).width>960)n--;g.fillText(s.slice(0,n),80,y);s=s.slice(n);y+=48}}
+  g.fillStyle=SN.ink;g.font=`700 30px ${F}`;const lc=likeCount(e.id);g.fillText(`${nick(e.by)}${lc>=FULL?`・満開（花びら${lc}枚）`:''}`,80,540);
+  g.fillStyle='rgba(255,255,255,.88)';g.fillRect(940,545,210,75);g.fillStyle='#151515';g.font=`800 34px ${F}`;g.textAlign='right';g.fillText('言の花の束',1130,585);g.font=`400 22px ${F}`;g.fillStyle='#777';g.fillText('#ことのはのたば',1130,610);
+  const u=c.toDataURL('image/png');$('#cardImg').src=u;openD('cardDlg')}
+
+/* 片付けモード */
+let tidy=false,sheetAct=null;
+function sheet(html){$('#sheetIn').innerHTML=html;openD('sheet')}
+function tidyFor(kind,id){const sb=(a,l,cls='')=>`<button class="${cls}" data-sa="${a}" data-sid="${esc(id)}">${l}</button>`;
+  if(kind==='e'){const e=S.entries.find(x=>x.id===id);if(!e)return;sheet(`<b class="dh">蕾「${esc(e.text)}」</b><p class="mute" style="margin:0">${esc(nick(e.by))}さんの蕾</p>${sb('delE','この蕾を消す','red')}${e.by?`<button data-person-tidy="${esc(e.by)}">${esc(nick(e.by))}さんの操作へ</button>`:''}<button data-close="sheet">やめる</button>`)}
+  if(kind==='t'){const t=S.topics.find(x=>x.id===id);if(!t)return;sheet(`<b class="dh">種「${esc(t.word)}」</b><p class="mute" style="margin:0">ついている蕾${entOf(t.id).length}つも一緒に消えます。</p>${sb('delT','この種を消す','red')}<button data-close="sheet">やめる</button>`)}
+  if(kind==='u'){if(id===ME){sheet('<b class="dh">あなた自身です</b><p style="margin:0">自分には片付けの操作はできません。</p><button data-close="sheet">閉じる</button>');return}
+    const lw=weekStart(Date.now())-WK,bs=badgesOf(id),n=S.entries.filter(e=>e.by===id).length;
+    sheet(`<b class="dh">${esc(nick(id))}さん</b><p class="mute" style="margin:0">蕾${n}個・${(S.users[id]||{}).guest?'ゲスト':'Google'}</p>${sb('nick','名前をリセット','red')}${isBan(id)?sb('unban','BANを解除'):sb('ban','BANする','red')}${sb('wipe',`投稿をすべて消す（蕾${n}個・種${S.topics.filter(t=>t.by===id).length}個）`,'red')}
+    <div class="lab2" style="margin-top:6px">証の手直し</div>${sb('addCrown',`花冠をつける（${md(lw)}〜の週）`)}${sb('addVase',`一輪挿しをつける（${md(lw)}〜の週）`)}${bs.map(b=>`<button data-sa="rmB" data-sid="${esc(id)}" data-b="${esc(b.k+'|'+id+'|'+b.ws)}" class="red">${esc(blabel(b))}（${bspan(b.ws,b.month)}）を外す</button>`).join('')}<button data-close="sheet">やめる</button>`)}}
+const SA={delE:'この蕾を消します',delT:'この種と、ついている蕾を消します',nick:'名前をリセットします',ban:'BANします。投稿がみんなの画面から隠れます',unban:'BANを解除します',wipe:'この人の投稿をすべて消します',addCrown:'花冠の証をつけます',addVase:'一輪挿しの証をつけます',rmB:'この証を外します'};
+function confirmSA(a,id,b){sheetAct={a,id,b};sheet(`<b class="dh">本当にいいですか？</b><p style="margin:0">${SA[a]}。</p><button class="redf" id="saGo">${SA[a].split('。')[0].replace('ます','')}る</button><button data-close="sheet">やめる</button>`);$('#saGo').textContent='はい、実行する'}
+async function doSA(){const {a,id,b}=sheetAct;const lw=weekStart(Date.now())-WK;const go2=$('#saGo');if(go2)go2.disabled=true;
+  const delDocs=async ids=>{for(let i=0;i<ids.length;i+=400){const bt=fs.batch();ids.slice(i,i+400).forEach(p=>bt.delete(fs.doc(p)));await bt.commit()}};
+  const man=()=>({add:S.manual.add.slice(),rm:S.manual.rm.slice()});
+  try{
+    if(a==='delE')await fs.doc('entries/'+id).delete();
+    if(a==='delT'){await delDocs(S.entries.filter(e=>e.tid===id).map(e=>'entries/'+e.id).concat('topics/'+id));if(view==='topic')view='list';deck=null}
+    if(a==='nick')await fs.doc('profiles/'+id).delete();
+    if(a==='ban')await fs.doc('mod/bans').set({ids:[...new Set(S.bans.concat(id))]});
+    if(a==='unban')await fs.doc('mod/bans').set({ids:S.bans.filter(x=>x!==id)});
+    if(a==='wipe'){const tids=S.topics.filter(t=>t.by===id).map(t=>t.id);await delDocs(S.entries.filter(e=>e.by===id||tids.includes(e.tid)).map(e=>'entries/'+e.id).concat(tids.map(t=>'topics/'+t)));deck=null}
+    if(a==='addCrown'){const m=man();m.add.push({id,k:'crown',ws:lw});await fs.doc('mod/manual').set(m)}
+    if(a==='addVase'){const m=man();m.add.push({id,k:'vase',ws:lw});await fs.doc('mod/manual').set(m)}
+    if(a==='rmB'){const [k,uid,ws]=b.split('|');const m=man();const mi=m.add.findIndex(x=>x.id===uid&&x.k===k&&String(x.ws)===ws);if(mi>=0)m.add.splice(mi,1);else m.rm.push(b);await fs.doc('mod/manual').set(m)}
+    closeD('sheet');toast('しました');forceRender()
+  }catch(err){closeD('sheet');failToast(err)}}
+
+/* クリック */
+document.addEventListener('click',e=>{
+  if(tidy&&!e.target.closest('dialog,#adm,#demo,#tidyBtn,#admBtn,#demoBtn,header,footer')){
+    const p=e.target.closest('[data-person]');if(p&&p.dataset.person){e.preventDefault();e.stopPropagation();tidyFor('u',p.dataset.person);return}
+    const li=e.target.closest('li[data-eid]');if(li){e.preventDefault();e.stopPropagation();tidyFor('e',li.dataset.eid);return}
+    const h=e.target.closest('[data-tid]');if(h&&h.dataset.tid&&!e.target.closest('form')&&(h.classList.contains('hero')||h.classList.contains('hk'))){e.preventDefault();e.stopPropagation();tidyFor('t',h.dataset.tid);return}
+    const ur=e.target.closest('.urow');if(ur){e.preventDefault();e.stopPropagation();tidyFor('u',ur.dataset.uid);return}
+  }
+},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+  if(d.close){closeD(d.close);return}
+  if(b.closest('#tabs')){go(d.v);return}
+  if(d.go){if(d.go==='back'){view=prevView;forceRender();scrollTo(0,0)}else go(d.go);return}
+  if(d.person){personId=d.person;medalOpen=false;if(view!=='person')prevView=view;view='person';psort='new';closeD('sheet');$('#adm').hidden=true;forceRender();scrollTo(0,0);return}
+  if(d.personTidy){tidyFor('u',d.personTidy);return}
+  if(d.topic){if(b.closest('#topicF'))delete drafts.__topic;topicId=d.topic;if(view!=='topic')prevView=view;view='topic';tagF=null;forceRender();scrollTo(0,0);return}
+  if(d.deck){deckMove(+d.deck);return}
+  if(d.terms){showTerms(d.terms);return}
+  if(d.sa){if(['delE','delT','nick','ban','wipe','rmB','unban','addCrown','addVase'].includes(d.sa)){confirmSA(d.sa,d.sid,d.b);return}}
+  if(b.id==='saGo'){doSA();return}
+  if(d.login){openLogin();return}
+  if(d.linkg){linkGoogle();return}
+  if(d.logout){auth.signOut();go('today');return}
+  if(d.tcat){dr('__topic').cat=d.tcat;b.parentElement.querySelectorAll('[data-tcat]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(d.catf){catF=d.catf==='すべて'?null:d.catf;forceRender();return}
+  if(d.lsort){lsort=d.lsort;forceRender();return}
+  if(d.psort){psort=d.psort;forceRender();return}
+  if(d.gsub){gsub=d.gsub;forceRender();return}
+  if(d.hkseen){S.hkSeen=true;LS('hkSeen',1);forceRender();return}
+  if(d.hkgo){S.hkBand=true;go('hanakai');return}
+  if(d.smode){sMode=d.smode;forceRender();if(!listQ){const i=$('#listQ');if(i)i.focus()}return}
+  if(d.shr){const v=d.shr==='on';W(fs.doc('mod/settings').set({guest:S.guestOK,share:v}),v?'共有ボタンを出しました':'共有ボタンを隠しました');return}
+  if(d.wxpick){W(fs.doc('mod/weather').set(d.wxpick==='auto'?{date:'',k:''}:{date:todayStr(),k:d.wxpick}),d.wxpick==='auto'?'今日の天気を自動に戻しました':`今日の天気を「${WXN[d.wxpick]}」にしました`);return}
+  if(d.kuji){kuji();return}
+  if(d.kgo){const e=S.entries.find(x=>x.id===d.kgo);closeD('sheet');if(!e)return;topicId=e.tid;prevView=view;view='topic';tagF=null;opened.add(e.tid+'|'+sort+'|');forceRender();setTimeout(()=>{const el=document.getElementById('b-'+e.id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--hana)'}},60);return}
+  if(d.medit){memoEdit=d.medit;forceRender();const t=document.querySelector('.mform textarea');if(t)t.focus();return}
+  if(d.mcancel){memoEdit=null;forceRender();return}
+  if(d.medal){medalOpen=!medalOpen;forceRender();return}
+  if(d.inbox){inboxAll=true;forceRender();return}
+  if(d.openbud){const k=d.openbud;b.classList.add('blooming');setTimeout(()=>{opened.add(k);forceRender()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:650);return}
+  if(d.edit){editing=d.edit;forceRender();return}
+  if(d.ecancel){editing=null;forceRender();return}
+  if(d.epick){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+  if(d.sort){sort=d.sort;forceRender();return}
+  if(d.tagf){tagF=tagF===d.tagf?null:d.tagf;forceRender();return}
+  if(d.pick){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const f=b.closest('form');if(f&&f.dataset.tid){const x=dr(f.dataset.tid);x.tags=on?x.tags.concat(d.pick):x.tags.filter(y=>y!==d.pick)}return}
+  if(d.hmean){const m=b.closest('li').querySelector('.lfmean');if(m)m.textContent=`「${d.hmean}」の葉書が${d.hn}枚`;return}
+  if(d.hopen){hopen.has(d.hopen)?hopen.delete(d.hopen):hopen.add(d.hopen);forceRender();return}
+  if(d.hag){if(needNick())return;const id=d.hag,k=d.k;const m=JSON.parse(JSON.stringify(my('hag')));const cur=m[id]||(m[id]={});const on=!cur[k];if(on)cur[k]=Date.now();else delete cur[k];if(!Object.keys(cur).length)delete m[id];pushReact({hag:m},on?`葉書「${k}」を送りました`:`葉書「${k}」を取り消しました`);return}
+  if(d.like){if(needNick())return;const id=d.like;const m={...my('likes')};if(m[id])delete m[id];else{m[id]=Date.now();freshPetal=id;setTimeout(()=>{freshPetal=null},900)}W(fs.doc('likes/'+ME).set({ids:Object.keys(m),at:m}));return}
+  if(d.save){if(!ME){openLogin();return}const id=d.save,m={...my('saves')};if(m[id])delete m[id];else m[id]=Date.now();pushSaves(m,S.memo,m[id]?'押し花帳に挟みました':'押し花帳から外しました');return}
+  if(d.used){if(needNick())return;const id=d.used,m={...my('used')};if(m[id])delete m[id];else m[id]=Date.now();pushReact({used:m},m[id]?'書いた人に「使いました」を届けました':'「使いました」を取り消しました');return}
+  if(d.thanks){if(needNick())return;const id=d.thanks,m={...my('thanks')};if(m[id])delete m[id];else m[id]=Date.now();pushReact({thanks:m},m[id]?'種をまいた人にお礼を届けました':null);return}
+  if(d.share){share(d.share,d.id);return}
+  if(d.card){makeCard(d.card);return}
+  if(d.del){if(d.sure!=='1'){d.sure='1';b.classList.add('sure');b.textContent='もう一度押すと削除';setTimeout(()=>{if(b.isConnected){d.sure='';b.classList.remove('sure');b.textContent='削除'}},4000);return}
+    W(fs.doc('entries/'+d.del).delete(),'削除しました');return}
+  if(d.report){sheet(`<b class="dh">通報する理由</b><p class="mute" style="margin:0">いちばん近いものを選んでください。管理者だけに届きます。</p>${RK.filter(k=>k!=='その他').map(k=>`<button data-rk="${esc(k)}" data-rid="${esc(d.report)}">${esc(k)}</button>`).join('')}<button data-rother="${esc(d.report)}">その他（理由を書く）</button><button data-close="sheet" style="border:0;color:var(--mute)">やめる</button>`);return}
+  if(d.rother){sheet(`<b class="dh">通報する理由（その他）</b><p class="mute" style="margin:0">どんな問題か、短く書いてください。管理者だけに届きます。</p><textarea id="rnote" rows="3" maxlength="100" placeholder="例：同じ人が何度も同じ言葉を投稿している" aria-label="通報の理由"></textarea><p id="rerr" class="mute" style="margin:0;color:#b8362a"></p><button class="pri" data-rsend="${esc(d.rother)}">通報する</button><button data-report="${esc(d.rother)}" style="border:0;color:var(--mute)">← 理由を選び直す</button>`);setTimeout(()=>{const t=$('#rnote');if(t)t.focus()},50);return}
+  if(d.rsend){const v=($('#rnote').value||'').trim().slice(0,100);if(!v){$('#rerr').textContent='理由を書いてください';return}closeD('sheet');pushReport(d.rsend,'その他',v);return}
+  if(d.rk){closeD('sheet');pushReport(d.rid,d.rk,'');return}
+  if(d.us){usort=d.us;$('#usort').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));admUsers();return}
+  if(d.pickT){deck=null;W(fs.doc('mod/today').set({date:todayStr(),tid:d.pickT}),'今日の種を決めました');return}
+  if(d.guest){const v=d.guest==='on';W(fs.doc('mod/settings').set({guest:v,share:S.shareOK}),v?'ゲスト参加をオンにしました':'ゲスト参加をオフにしました（ルールでも止まります）');return}
+  if(d.okR){W(fs.doc('mod/dismissed').set({ids:[...new Set(S.dismissed.concat(d.okR))]}),'問題なしにしました');return}
 });
-document.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target;
-  if(f.classList.contains('eform')){const id=f.dataset.eid,cur=rawE.find(x=>x.id===id);if(!cur||cur.by!==me||cur.edited)return;const text=f.text.value.trim();if(!text)return;
-    const tags=[...f.querySelectorAll('[data-epick][aria-pressed=true]')].map(x=>x.dataset.epick);const {id:_,...rest}=cur;
-    if(await write(()=>db.doc('entries/'+id).set({...rest,text,ex:f.ex.value.trim(),tags,edited:true,editedAt:Date.now()}),'編集しました')){editing=null;forceRender()}return}
-  if(f.id==='nickF'){if(await saveNick(f.nick.value)){toast('ニックネームを保存しました');forceRender()}return}
-  if(f.nick&&!(await saveNick(f.nick.value)))return;
-  if(f.id==='topicF'){const w=f.word.value.trim();if(!w)return;const d=dupOf(w);if(d){toast('「'+d.word+'」はもう種としてまかれています');return}
-    const id=wid(w);if(await write(()=>db.doc('topics/'+id).set({word:w,by:me,at:Date.now(),cat:dr('__topic').cat||'その他'}),'種をまきました')){f.reset();delete drafts.__topic;topicId=id;view='topic';setTimeout(forceRender,50)}return}
-  if(f.classList.contains('add')&&f.dataset.tid){const text=f.text.value.trim();if(!text)return;
-    const tags=[...f.querySelectorAll('[data-pick][aria-pressed=true]')].map(x=>x.dataset.pick);
-    const btn=f.querySelector('.pri');btn.disabled=true;
-    if(await write(()=>db.doc('entries/'+nid()).set({tid:f.dataset.tid,text,ex:f.ex.value.trim(),tags,by:me,at:Date.now()}),'蕾がつきました')){f.reset();delete drafts[f.dataset.tid];formOpen.delete(f.dataset.tid);forceRender()}
-    btn.disabled=false}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='nickDF'){const v=f.nick.value.trim().slice(0,20);if(!v)return;closeD('nickDlg');setNick(v);return}
+  if(f.classList.contains('mform')){const memo={...S.memo};const v=f.m.value.trim().slice(0,200);if(v)memo[f.dataset.mid]=v;else delete memo[f.dataset.mid];memoEdit=null;forceRender();pushSaves(my('saves'),memo,v?'メモを保存しました':'メモを消しました');return}
+  if(f.id==='nickF'){setNick(f.nick.value.trim().slice(0,20));return}
+  if(f.id==='noticeF'){const v=f.t.value.trim().slice(0,60);W(fs.doc('mod/notice').set({text:v}),v?'お知らせを出しました':'お知らせを消しました');return}
+  if(f.classList.contains('eform')){const cur=S.entries.find(x=>x.id===f.dataset.eid);if(!cur||cur.by!==ME||cur.edited)return;const text=f.text.value.trim();if(!text)return;if(hasNG(text+f.ex.value)){toast('使えない言葉が含まれています');return}
+    W(fs.doc('entries/'+cur.id).update({text,ex:f.ex.value.trim(),src:f.src.value.trim(),tags:[...f.querySelectorAll('[data-epick][aria-pressed=true]')].map(x=>x.dataset.epick),edited:true,editedAt:Date.now()}),'編集しました').then(ok=>{if(ok){editing=null;forceRender()}});return}
+  if(f.id==='topicF'){const w=f.word.value.trim();if(!w)return;if(needNick())return;const dd=dupOf(w);if(dd){toast('「'+dd.word+'」はもう種としてまかれています');return}if(hasNG(w)){toast('使えない言葉が含まれています');return}if(!rateOK('t'))return;
+    const id=wid(w);W(fs.doc('topics/'+id).set({word:w,by:ME,at:Date.now(),cat:dr('__topic').cat||'その他'}),'種をまきました').then(ok=>{if(!ok)return;S.posts.push({k:'t',at:Date.now()});LS('posts',S.posts.slice(-200));delete drafts.__topic;deck=null;topicId=id;prevView='list';view='topic';forceRender()});return}
+  if(f.classList.contains('add')&&f.dataset.tid){postEntry(f);return}
 });
-document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form');if(f&&e.target.name==='nick'){drafts.__nick=e.target.value;return}if(f){if(f.id==='topicF'){dr('__topic').text=e.target.value;const m=$('#dupMsg');if(m)m.innerHTML=dupHTML(e.target.value);const bt=$('#topicBtn');if(bt)bt.disabled=!!dupOf(e.target.value)}else if(f.dataset.tid){const d=dr(f.dataset.tid);if(e.target.name==='text')d.text=e.target.value;if(e.target.name==='ex')d.ex=e.target.value}}if(e.target.id==='listQ'){listQ=e.target.value;const pos=e.target.selectionStart;$('#v-list').innerHTML=vList();const i=$('#listQ');i.focus();i.setSelectionRange(pos,pos)}});
+let pendingNick=null;
+function setNick(v){if(!v)return;const same=Object.entries(S.users).some(([id,u])=>id!==ME&&u.nick&&norm(u.nick)===norm(v));
+  if(same&&v!==myNick()){pendingNick=v;$('#dupName').textContent=v;openD('dupDlg');return}
+  saveNick(v)}
+function saveNick(v){const u=S.users[ME]||{};W(fs.doc('profiles/'+ME).set({nick:v,joined:u.joined||Date.now(),guest:isAnon}),'ニックネームを保存しました')}
+$('#dupOk').addEventListener('click',()=>{closeD('dupDlg');if(pendingNick){saveNick(pendingNick);pendingNick=null}});
+$('#consentOk').addEventListener('click',()=>{S.consent=true;pushPrefs();closeD('consentDlg');if(pendingPost&&pendingPost.isConnected){const f=pendingPost;pendingPost=null;postEntry(f)}});
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form');if(e.target.id==='listQ'){listQ=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const pos=e.target.selectionStart;e.target.blur();render();const i=$('#listQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}},350);return}
+  if(e.target.id==='uq'){admUsers();return}
+  if(!f)return;if(f.id==='topicF'){dr('__topic').text=e.target.value;const m=$('#dupMsg');if(m)m.innerHTML=dupHTML(e.target.value);const bt=$('#topicBtn');if(bt)bt.disabled=!!dupOf(e.target.value);return}
+  if(f.dataset.tid&&['text','ex','src'].includes(e.target.name))dr(f.dataset.tid)[e.target.name]=e.target.value});
+let qT=null;
 document.addEventListener('focusin',e=>{const f=e.target.closest&&e.target.closest('form.compact');if(f&&!f.classList.contains('open')){f.classList.add('open');formOpen.add(f.dataset.tid)}});
-document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('form')))soon()},0));
 
-function showBand(){const b=$('#band');b.hidden=!notice;b.innerHTML=notice?`<svg aria-hidden="true"><use href="#fl"/></svg>${esc(notice)}`:''}
-document.addEventListener('submit',async e=>{if(e.target.id!=='noticeF')return;e.preventDefault();e.stopImmediatePropagation();const v=e.target.t.value.trim().slice(0,60);if(await write(()=>db.doc('mod/notice').set({text:v}),v?'お知らせを出しました':'お知らせを消しました')){notice=v;showBand()}},true);
-const GK='hanataba-guide-v1';
+/* スワイプ */
+function deckMove(dir){if(!deck||deck.length<2)return;deckI=(deckI+dir+deck.length)%deck.length;slide=dir>0?'sl':'sr';tagF=null;forceRender()}
+let sx=null,sy=null;
+document.addEventListener('touchstart',e=>{const d=e.target.closest('#deck');if(!d){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)deckMove(dx<0?1:-1)},{passive:true});
+
+/* 規約 */
+const TERMS={rule:`<b class="dh">利用規約</b><p>言の花の束（ことのはのたば）は、言葉の言い換えをみんなで集めるサイトです。運営者は「あさ」です。参加した時点で、この規約に同意したものとします。</p>
+<h4>投稿の使われ方</h4><p>投稿された言い換えと例文は、ほかの利用者が自分の創作の中で自由に使えるものとします。使うときに、投稿した人の名前を書く必要はありません。</p>
+<h4>してはいけないこと</h4><ul><li>誹謗中傷や、人を傷つける投稿</li><li>自分やほかの人の個人情報の投稿</li><li>宣伝・スパム・同じ内容のくり返し投稿</li><li>過度に露骨な性的・暴力的な投稿</li><li>法律に反する投稿</li><li>ほかの人へのなりすまし</li><li>サイトの運営をさまたげる行為</li></ul>
+<h4>ほかの作品の言い回し</h4><p>小説や漫画などの言い回しを紹介してもかまいませんが、出典の欄に作品名を書いてください。長い文の書き写しはできません。出典つきの言い回しは、上の「自由に使える」の対象外です。</p>
+<h4>年齢</h4><p>年齢の制限はありません。ただし、本名・学校名・住所など、あなたが特定される情報は書かないでください。</p>
+<h4>運営からの対応</h4><p>規約に反する投稿は、予告なく消したり、投稿を止めたり（BAN）することがあります。</p>`,
+priv:`<b class="dh">プライバシー</b><p>ほかの人に見えるのは、ニックネーム・つけた蕾・まいた種・受賞の証・蕾の数だけです。Googleアカウントの名前やメールアドレスは表示しません。</p><p>もらった花びらの合計・押し花帳・押し花にされた数・届いたものは、あなたにだけ見えます。</p><p>データの保存には Google の Firebase を使っています。</p>`,
+ask:`<b class="dh">お問い合わせ</b><p>運営者：あさ</p><p>ご連絡は、X（旧Twitter）の <b>@asa_nohizashi</b> へDMでお願いします。</p><p>ハッシュタグ：#ことのはのたば</p>`};
+function showTerms(k){$('#termsIn').innerHTML=TERMS[k];openD('termsDlg')}
+
+/* 管理 */
+let usort='new';
+function reportList(){const c={};for(const [u,ids] of Object.entries(S.reports)){if(isBan(u))continue;for(const id of ids){if(S.dismissed.includes(id))continue;c[id]=(c[id]||0)+1}}
+  return Object.entries(c).map(([id,n])=>({e:S.entries.find(x=>x.id===id),n})).filter(x=>x.e).sort((a,b)=>b.n-a.n)}
+function kindsOf(id){const c={};for(const [u,ids] of Object.entries(S.reports)){if(isBan(u)||!ids.includes(id))continue;const k=(S.rk||{})[u+'|'+id]||'その他';c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${k} ${n}`).join('・')}
+function notesOf(id){return Object.entries(S.rnote||{}).filter(([k])=>k.endsWith('|'+id)&&!isBan(k.split('|')[0])).map(([,v])=>v)}
+const repOf=uid=>reportList().filter(x=>x.e.by===uid).reduce((n,x)=>n+x.n,0);
+function admToday(){const t=todayTopic();$('#admT').innerHTML=`<p style="margin:0 0 4px">いまの今日の種：<b>「${t?esc(t.word):'―'}」</b></p><div class="bar" style="margin:0">${plainT().slice(0,12).map(x=>`<button class="chip" data-pick-t="${esc(x.id)}" aria-pressed="${t&&t.id===x.id}">${esc(x.word)}</button>`).join('')}</div>`}
+function admGuest(){$('#admG').innerHTML=`<span class="seg"><button data-guest="on" aria-pressed="${S.guestOK}">オン</button><button data-guest="off" aria-pressed="${!S.guestOK}">オフ</button></span><span class="mute">オフにすると、ルールでもゲストの投稿を止めます</span>`}
+function admUsers(){const q=norm(($('#uq')||{}).value||'');const all=new Set(Object.keys(S.users));S.entries.forEach(e=>e.by&&all.add(e.by));S.topics.forEach(t=>t.by&&all.add(t.by));let ids=[...all].filter(id=>id!==ME&&(!q||norm(nick(id)).includes(q)));
+  const bn=id=>S.entries.filter(e=>e.by===id).length;ids.sort(usort==='buds'?(a,b)=>bn(b)-bn(a):usort==='rep'?(a,b)=>repOf(b)-repOf(a)||bn(b)-bn(a):(a,b)=>((S.users[b]||{}).joined||0)-((S.users[a]||{}).joined||0));
+  $('#admU').innerHTML=ids.map(id=>{const u=S.users[id]||{},r=repOf(id);return `<div class="urow" data-uid="${esc(id)}"><div><button class="whob" data-person="${esc(id)}">${esc(nick(id)||'（名前なし）')}</button>${u.guest?'<span class="gl2">ゲスト</span>':''}${r?`<span class="repn">通報${r}</span>`:''}${isBan(id)?'<span class="banl">BAN中</span>':''}</div><span class="mute" style="grid-column:auto">蕾${bn(id)}</span><span class="mute">${u.joined?'はじめて来た日 '+md(u.joined):'テスト期間から参加'}</span></div>`}).join('')||'<p class="mute">見つかりません</p>'}
+function admWx(){const cur=S.wxPick&&S.wxPick.date===todayStr()?S.wxPick.k:'auto';$('#admW2').innerHTML=Object.entries(WXN).map(([k,l])=>`<button class="chip" data-wxpick="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')+`<span class="mute" style="width:100%">いまの天気：${WXN[wxKind()]}。決めた天気は今日だけで、明日はまた自動に戻ります。</span>`}
+function admShare(){$('#admS2').innerHTML=`<span class="seg"><button data-shr="on" aria-pressed="${!!S.shareOK}">出す</button><button data-shr="off" aria-pressed="${!S.shareOK}">出さない</button></span><span class="mute">全国に広げるときに「出す」にします</span>`}
+function admUI(){admToday();admGuest();admWx();admShare();admUsers();const rl=reportList();
+  $('#admR').innerHTML=rl.length?rl.map(({e,n})=>`<div class="mrow"><div><b>${esc(e.text)}</b><div class="mute">${esc(nick(e.by))}・通報${n}件</div><div style="font-size:12px;color:#b8362a">理由：${esc(kindsOf(e.id))}</div>${notesOf(e.id).map(v=>`<div style="font-size:12px;border-left:2px solid #b8362a;padding-left:6px;margin-top:2px">「${esc(v)}」</div>`).join('')}</div><div class="mbtn"><button data-ok-r="${esc(e.id)}">問題なし</button><span class="mute" style="align-self:center">消すときは片付けモードで</span></div></div>`).join(''):'<p class="mute" style="margin:0">いまは通報はありません。</p>';
+  $('#admBtn').textContent=rl.length?`管理（通報${rl.length}）`:'管理'}
+$('#admBtn').addEventListener('click',()=>{const a=$('#adm');a.hidden=!a.hidden;if(!a.hidden)admUI()});
+$('#admX').addEventListener('click',()=>$('#adm').hidden=true);
+$('#noticeClr').addEventListener('click',()=>{$('#noticeF').t.value='';W(fs.doc('mod/notice').set({text:''}),'お知らせを消しました')});
+$('#tidyBtn').addEventListener('click',()=>{tidy=!tidy;$('#adm').hidden=true;forceRender();toast(tidy?'片付けモードに入りました':'片付けモードを終えました')});
+$('#bkBtn').addEventListener('click',()=>{const data={at:new Date().toISOString(),topics:S.topics,entries:S.entries,profiles:S.users,likes:S.likes,hag:S.hag,used:S.used,thanks:S.thanks,reports:S.reports,bans:S.bans,manual:S.manual};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));const el=document.createElement('a');el.href=u;el.download='kotonohanotaba-backup-'+todayStr()+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('バックアップを保存しました')});
+/* ---------- 背景の天気 ---------- */
+const WXN={auto:'季節と日で自動',snow:'雪',petal:'花びらの風',rain:'雨',hotaru:'蛍',leaf:'葉っぱの風',none:'なし'};
+function autoWx(){const m=mon;let h=0;for(const c of todayStr())h=(h*131+c.charCodeAt(0))>>>0;const on=h%10<6;if(!on)return 'none';
+  if(m===12||m<=2)return 'snow';if(m<=4)return 'petal';if(m===5)return h%2?'petal':'none';if(m===6)return 'rain';if(m<=8)return h%3?'hotaru':'rain';return 'leaf'}
+const wxKind=()=>{if(S.wxPick&&S.wxPick.date===todayStr())return S.wxPick.k;return autoWx()};
+let wxP=[],wxK=null,wxRAF=null;
+function wxInit(){const cv=$('#wx');const k=wxKind();wxK=k;cancelAnimationFrame(wxRAF);const c=cv.getContext('2d');
+  const W=()=>cv.width=innerWidth*devicePixelRatio,H=()=>cv.height=innerHeight*devicePixelRatio;W();H();c.clearRect(0,0,cv.width,cv.height);
+  const BG={rain:'#c6d7e2',snow:'#e6e9ee',petal:'#fcf3f6',leaf:'#e7f0de',hotaru:'#1b2333'},PA={rain:.68,snow:.68,petal:.72,leaf:.58,hotaru:.8};
+  document.documentElement.style.background=BG[k]||'';document.documentElement.style.setProperty('--paper',PA[k]?`rgba(255,255,255,${PA[k]})`:'#ffffff');document.body.classList.toggle('night',k==='hotaru');
+  if(k==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const N={snow:46,petal:30,rain:70,hotaru:22,leaf:22}[k];const dp=devicePixelRatio,w=innerWidth,h=innerHeight;
+  const SN=SS[curSeason],L=LEAVES[leafOf(mon)];const lp=[...L.svg.matchAll(/<path d="([^"]+)" fill="([^"]+)"( transform="[^"]*")?/g)].map(m=>({P:new Path2D(m[1]),c:m[2],t:!!m[3]}));const PP=new Path2D(SN.p);
+  const mk=(y0)=>({x:Math.random()*w,y:y0??Math.random()*h,r:Math.random(),a:Math.random()*6.3,v:Math.random()});
+  wxP=Array.from({length:N},()=>mk());let last=performance.now();
+  const step=now=>{const dt=Math.min(50,now-last)/16.7;last=now;c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
+    for(const p of wxP){
+      if(k==='snow'){p.y+=(.5+p.v*.7)*dt;p.x+=Math.sin(now/1500+p.a)*.35*dt;c.globalAlpha=.55+p.r*.35;c.fillStyle='#fff';c.beginPath();c.arc(p.x,p.y,1.6+p.r*2.6,0,7);c.fill();c.globalAlpha=.25;c.strokeStyle='#9fb0c2';c.lineWidth=.6;c.stroke()}
+      else if(k==='rain'){p.y+=(9+p.v*5)*dt;p.x-=1.2*dt;c.globalAlpha=.35+p.r*.3;c.strokeStyle='#7d98ae';c.lineWidth=1.1;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+2.4,p.y-14-p.r*8);c.stroke()}
+      else if(k==='hotaru'){p.x+=Math.sin(now/1800+p.a)*.4*dt;p.y+=Math.cos(now/2100+p.a*1.7)*.3*dt;const bl=(Math.sin(now/600+p.a*4)+1)/2;c.globalAlpha=.15+bl*.7;c.fillStyle='#c8d84a';c.beginPath();c.arc(p.x,p.y,2+p.r*1.5,0,7);c.fill();c.globalAlpha=bl*.18;c.beginPath();c.arc(p.x,p.y,7+p.r*3,0,7);c.fill();if(p.y<-10)p.y=h+10;if(p.y>h+10)p.y=-10;if(p.x<-10)p.x=w+10;if(p.x>w+10)p.x=-10;continue}
+      else{p.x+=(1.6+p.v*1.4)*dt;p.y+=(.6+p.v*.6)*dt+Math.sin(now/700+p.a)*.4*dt;p.a+=.02*dt;c.save();c.translate(p.x,p.y);c.rotate(p.a);c.globalAlpha=.7;
+        if(k==='petal'){const z=(10+p.r*7)/40;c.scale(z,z*.7);c.translate(0,20);c.fillStyle=SN.f;c.strokeStyle=SN.s;c.lineWidth=2.5;c.fill(PP);c.stroke(PP)}
+        else{const z=(16+p.r*10)/20;c.scale(z,z);c.translate(-10,-10);for(const q of lp){c.save();if(q.t){c.translate(10,10.5);c.scale(.68,.68);c.translate(-10,-10.5)}c.fillStyle=q.c;c.fill(q.P);c.restore()}}
+        c.restore()}
+      if(p.y>h+20||p.x>w+30||p.x<-30){Object.assign(p,mk(-20));if(k==='petal'||k==='leaf'){p.x=Math.random()*w*.8-w*.3;p.y=Math.random()*h*.6-20}}}
+    c.globalAlpha=1;wxRAF=requestAnimationFrame(step)};
+  wxRAF=requestAnimationFrame(step)}
+addEventListener('resize',()=>{clearTimeout(wxT);wxT=setTimeout(wxInit,200)});let wxT=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(wxRAF);else wxInit()});
+$('#oldOk').addEventListener('click',()=>{S.consent=true;pushPrefs();closeD('oldDlg');toast('ありがとうございます。これからもよろしくお願いします')});
+$('#oldGarden').addEventListener('click',()=>{S.consent=true;pushPrefs();closeD('oldDlg');go('garden')});
 function showGuide(v){const g=$('#guide');g.hidden=!v;if(v)$('#gfl').innerHTML=bloomSVG(3)}
-try{if(!localStorage.getItem(GK))showGuide(true)}catch(e){showGuide(true)}
-$('#guideOk').addEventListener('click',()=>{showGuide(false);try{localStorage.setItem(GK,'1')}catch(e){}});
-$('#helpBtn').addEventListener('click',()=>{const g=$('#guide');showGuide(g.hidden);if(!g.hidden)g.scrollIntoView({block:'start'})});
-/* ---------- 見本（持ち主だけ） ---------- */
-function reportList(){const c={};for(const [u,ids] of Object.entries(reports)){if(isBan(u))continue;for(const id of ids){if(dismissed.includes(id))continue;c[id]=(c[id]||0)+1}}
-  return Object.entries(c).map(([id,n])=>({e:rawE.find(x=>x.id===id),n})).filter(x=>x.e).sort((a,b)=>b.n-a.n)}
-function members(){const s=new Set();rawE.forEach(e=>e.by&&s.add(e.by));rawT.forEach(t=>t.by&&s.add(t.by));Object.keys(nicks).forEach(k=>s.add(k));Object.keys(likes).forEach(k=>s.add(k));bans.forEach(k=>s.add(k));s.delete(me);return [...s]}
-function admMod(){
-  const rl=reportList();
-  $('#admR').innerHTML=rl.length?rl.map(({e,n})=>{const t=rawT.find(x=>x.id===e.tid);return `<div class="mrow"><div><b>${esc(e.text)}</b><div class="mute">「${esc(t?t.word:'')}」・${esc(nm(e.by))}・通報${n}件</div></div><div class="mbtn"><button data-mod="delE" data-id="${esc(e.id)}">削除</button><button data-mod="ok" data-id="${esc(e.id)}">問題なし</button>${isBan(e.by)?'':`<button data-mod="ban" data-id="${esc(e.by)}">投稿者をBAN</button>`}</div></div>`}).join(''):'<p class="mute" style="margin:0">いまは通報はありません。</p>';
-  const ms=members();
-  $('#admM').innerHTML=ms.length?ms.map(id=>{const n=rawE.filter(e=>e.by===id).length;return `<div class="mrow"><div><b class="${isBan(id)?'bann':''}">${esc(nm(id))}</b>${isBan(id)?'<span class="banl">BAN中</span>':''}<div class="mute">${nicks[id]?'ニックネーム・':''}蕾${n}つ</div></div><div class="mbtn">${nicks[id]?`<button data-mod="resetNick" data-id="${esc(id)}">名前をリセット</button>`:''}${isBan(id)?`<button data-mod="unban" data-id="${esc(id)}">BANを解除</button>`:`<button class="danger" data-mod="ban" data-id="${esc(id)}">BAN</button>`}</div></div>`}).join(''):'<p class="mute" style="margin:0">まだほかのメンバーはいません。</p>';
-}
-async function modAct(act,id,b){
-  if(['delE','ban','resetNick'].includes(act)&&b.dataset.sure!=='1'){b.dataset.sure='1';b.classList.add('sure');b.dataset.t=b.textContent;b.textContent='もう一度押す';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.classList.remove('sure');b.textContent=b.dataset.t}},4000);return}
-  if(act==='delE')await write(()=>db.doc('entries/'+id).delete(),'削除しました');
-  if(act==='ok'){const next=dismissed.concat(id);if(await write(()=>db.doc('mod/dismissed').set({ids:next}),'問題なしにしました'))dismissed=next}
-  if(act==='ban'){const next=[...new Set(bans.concat(id))];if(await write(()=>db.doc('mod/bans').set({ids:next}),'BANしました。投稿がみんなの画面から隠れます'))bans=next}
-  if(act==='unban'){const next=bans.filter(x=>x!==id);if(await write(()=>db.doc('mod/bans').set({ids:next}),'BANを解除しました'))bans=next}
-  if(act==='resetNick')await write(()=>db.doc('profiles/'+id).delete(),'名前をリセットしました');
-  refilter();admMod();forceRender();
-}
-function admToday(){const t=todayTopic();const fixed=todayPick&&todayPick.date===todayStr()&&t&&t.id===todayPick.tid;
-  $('#admT').innerHTML=`<p style="margin:0 0 6px">いま：<b>${t?esc(t.word):'―'}</b><span class="mute">（${fixed?'あなたが決めた種':'自動で選ばれた種'}）</span></p>
-  <div class="bar" style="margin:0 0 6px"><button data-today="rand">ランダムに選び直す</button>${fixed?'<button data-today="auto">自動に戻す</button>':''}</div>
-  <div class="cats">${[...topics].sort((a,b)=>a.word.localeCompare(b.word,'ja')).map(x=>`<button class="chip" data-today="${esc(x.id)}" aria-pressed="${t&&t.id===x.id}">${esc(x.word)}</button>`).join('')}</div>
-  <p class="mute" style="margin:6px 0 0;font-size:12px">決めた種は今日だけ有効です。明日はまた自動で選ばれます。</p><div class="lab2" style="margin-top:14px">ゲスト参加</div><div class="bar" style="margin:4px 0 0"><span class="seg"><button data-guestsw="on" aria-pressed="${guestOK}">オン</button><button data-guestsw="off" aria-pressed="${!guestOK}">オフ</button></span><span class="mute" style="font-size:12px">オフにすると、新しくゲストで参加できなくなります</span></div>`;
-  const f=$('#noticeF');if(f&&document.activeElement!==f.t)f.t.value=notice;}
-function admUI(){admMod();admToday();
-  $('#admS').innerHTML=Object.entries(SS).map(([k,s])=>`<button class="chip" data-season="${k}" aria-pressed="${curSeason===k}">${s.name}${k===realSeason?'（今月）':''}</button>`).join('');
-  $('#admW').innerHTML=`<p class="mute" style="margin:4px 0 8px">先週の花束賞をとった人は、一週間のあいだ名前がその月の花の色になり、横にこの印がつきます。</p>
-  <ul class="ent"><li><div class="tx">頬をゆるめる</div><div class="acts"><button tabindex="-1" data-x="1" style="display:flex;align-items:center;gap:6px">${bloomSVG(4)}<span>12</span></button></div><div class="meta"><span class="tag">静か</span><span><b class="who win">みどり</b><svg class="wmark" aria-hidden="true"><use href="#fl"/></svg>・2時間前</span></div></li></ul>
-  <div class="wbig"><svg aria-hidden="true"><use href="#fl"/></svg><span>拡大するとこんな花です</span></div>
-  <p class="mute" style="margin:6px 0 0;font-size:12px">見本の名前と投稿は例です。</p>`;
-  $('#admG').innerHTML=[['seed','種','蕾0'],['sprout','芽','蕾1〜2'],['bud','蕾','蕾3〜5'],['s3','花畑','蕾6〜']].map(([s,l,n])=>`<div><svg aria-hidden="true"><use href="#${s}"/></svg>${l}<br>${n}</div>`).join('');
-  $('#admP').innerHTML=`${[0,1,2,3,4].map(k=>`<div>${bloomSVG(k).replace('class="bl','style="width:100%;height:44px" class="bl')}${k}枚${k>=FULL?'・満開':''}</div>`).join('')}`;
-}
-$('#admBtn').addEventListener('click',()=>{const a=$('#adm');a.hidden=!a.hidden;$('#admBtn').setAttribute('aria-expanded',!a.hidden);if(!a.hidden)admUI()});
-$('#admX').addEventListener('click',()=>{$('#adm').hidden=true;$('#admBtn').setAttribute('aria-expanded','false')});
-$('#adm').addEventListener('click',async e=>{const tb=e.target.closest('[data-today]');if(tb){e.stopPropagation();let tid=tb.dataset.today;
-    if(tid==='auto'){if(await write(()=>db.doc('mod/today').set({date:'',tid:''}),'自動に戻しました'))todayPick=null}
-    else{if(tid==='rand'){const cur=todayTopic();const pool=topics.filter(t=>!cur||t.id!==cur.id);if(!pool.length)return;tid=pool[Math.floor(Math.random()*pool.length)].id}
-      const v={date:todayStr(),tid};if(await write(()=>db.doc('mod/today').set(v),'今日の種を決めました'))todayPick=v}
-    admToday();forceRender();return}
-  if(e.target.id==='noticeClr'){if(await write(()=>db.doc('mod/notice').set({text:''}),'お知らせを消しました')){notice='';showBand();admToday()}return}const b=e.target.closest('[data-season]');if(!b)return;e.stopPropagation();applySeason(b.dataset.season);admUI();forceRender()});
+$('#guideOk').addEventListener('click',()=>{showGuide(false);LS('guide',1)});
+$('#helpBtn').addEventListener('click',()=>{const g=$('#guide');showGuide(g.hidden)});
+if(!LS('guide'))showGuide(true);
 
-/* ---------- 起動（Firebase） ---------- */
+/* 共有リンクから来たとき */
+function fromHash(){const h=location.hash;const m=h.match(/^#(bud|seed)-(.+)$/);if(!m)return;
+  if(m[1]==='seed'&&S.topics.some(t=>t.id===m[2])){topicId=m[2];view='topic';return}
+  if(m[1]==='bud'){const e=S.entries.find(x=>x.id===m[2]);if(e){topicId=e.tid;view='topic';opened.add(e.tid+'|'+sort+'|');setTimeout(()=>{const el=document.getElementById('b-'+e.id);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--hana)'}},100)}}}
+addEventListener('hashchange',()=>{fromHash();forceRender()});
+/* ---------- Firebase とのやりとり ---------- */
 const FB_CONFIG={apiKey:"AIzaSyCsHh3sfkOE6VoYUeJXRzYV0i4GoezrkxU",authDomain:"kotonohanotaba.firebaseapp.com",projectId:"kotonohanotaba",storageBucket:"kotonohanotaba.firebasestorage.app",messagingSenderId:"646455475184",appId:"1:646455475184:web:715aa0c22a18e5c435bb35",measurementId:"G-NHYX148ECG"};
 let fs=null,auth=null;
-const wrapQ=s=>({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:s.metadata});
-const wrapD=s=>({exists:s.exists,data:()=>s.data()||{}});
-let guestOK=true;
+const wid=w=>{let h=5381;for(const c of norm(w))h=((h*33)^c.codePointAt(0))>>>0;return 'w'+h.toString(36)};
+function failToast(err){const c=err&&err.code||'';toast(isBan(ME)?'このアカウントは投稿が止められています':c==='permission-denied'?(isAnon&&!S.guestOK?'いまはゲストでの参加を止めています。Googleでログインしてください':'うまく保存できませんでした。少し待ってからもう一度お試しください（蕾は10秒にひとつまでです）'):'うまく保存できませんでした。通信環境を確かめてください')}
+function W(p,ok){return p.then(()=>{if(ok)toast(ok);return true}).catch(err=>{failToast(err);return false})}
+function pushReact(part,ok){const doc={hag:my('hag'),used:my('used'),thanks:my('thanks'),...part};return W(fs.doc('react/'+ME).set(doc),ok)}
+function pushSaves(m,memo,ok){return W(fs.doc('users/'+ME+'/data/saves').set({ids:Object.keys(m),at:m,memo:memo||{}}),ok)}
+function pushPrefs(){if(!ME)return;fs.doc('users/'+ME+'/data/prefs').set({consent:!!S.consent,inboxSeen:S.inboxSeen||0},{merge:true}).catch(()=>{})}
+function pushReport(eid,kind,note){const ids=[...new Set(myReports().concat(eid))],kinds={...(S.myRk||{}),[eid]:kind},notes={...(S.myRn||{})};if(note)notes[eid]=note;W(fs.doc('reports/'+ME).set({ids,kinds,notes}),'管理者に知らせました')}
 function googleLogin(){const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(err=>{if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(p);else if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('ログインできませんでした')})}
-function openLogin(){if(!auth)return;if(!guestOK){googleLogin();return}const d=$('#loginDlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function openLogin(){if(!auth)return;$('#loginGuest').hidden=!S.guestOK;openD('loginDlg')}
 function linkGoogle(){const u=auth.currentUser;if(!u)return;const p=new firebase.auth.GoogleAuthProvider();
-  u.linkWithPopup(p).then(()=>{toast('Googleアカウントとつなげました。記録はそのまま引き継がれています');forceRender()}).catch(err=>{
+  u.linkWithPopup(p).then(()=>{isAnon=false;if(myNick())saveNick(myNick());toast('Googleアカウントとつなげました。記録はそのまま引き継がれています');forceRender()}).catch(err=>{
     if(err&&err.code==='auth/credential-already-in-use')toast('そのGoogleアカウントは、すでに別の記録で使われています');
     else if(err&&err.code==='auth/popup-blocked')u.linkWithRedirect(p);
     else if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('つなげられませんでした')})}
-$('#loginGoogle').addEventListener('click',()=>{$('#loginDlg').close();googleLogin()});
-$('#loginGuest').addEventListener('click',()=>{$('#loginDlg').close();auth.signInAnonymously().catch(()=>toast('ゲストで参加できませんでした'))});
-$('#loginCancel').addEventListener('click',()=>$('#loginDlg').close());
+$('#loginGoogle').addEventListener('click',()=>{closeD('loginDlg');googleLogin()});
+$('#loginGuest').addEventListener('click',()=>{closeD('loginDlg');auth.signInAnonymously().catch(()=>toast('ゲストで参加できませんでした'))});
 $('#loginBtn').addEventListener('click',openLogin);
-$('#nickCancel').addEventListener('click',()=>$('#nickDlg').close());
-$('#nickDF').addEventListener('submit',async e=>{e.preventDefault();const v=e.target.nick.value.trim();if(!v)return;if(await saveNick(v)){$('#nickDlg').close();toast('ニックネームを決めました');forceRender()}});
+/* 先週までの表彰を確定して残す（管理者が開いたとき） */
+async function freezeAwards(){if(!isOwner||!S.entries.length)return;const last=weekStart(Date.now())-WK;let ws=weekStart(Math.min(...S.entries.map(e=>e.at||Date.now())));
+  for(;ws<=last;ws+=WK){if(frozen[ws])continue;const ps=peopleOf(ws),bs=budsOf(ws);
+    const doc={ws,people:ps.map(r=>({id:r.id,n:r.n})),buds:bs.map(({e,n})=>({eid:e.id,n,text:e.text,tid:e.tid,by:e.by})),at:Date.now()};
+    try{await fs.doc('mod/aw-'+ws).set(doc);frozen[ws]=doc}catch(e){break}}}
+let pend=false;function soon(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;render()})}
+let hashDone=false,wxDone='';
+function afterLoad(){if(!hashDone&&S.topics.length&&S.entries.length){hashDone=true;fromHash()}const k=wxKind();if(k!==wxDone){wxDone=k;wxInit()}}
+function maybeOld(){if(!ME||!prefsLoaded||S.consent)return;const has=S.entries.some(e=>e.by===ME)||S.topics.some(t=>t.by===ME);if(has&&!$('#oldDlg').open)openD('oldDlg')}
 render();
-const timer=setTimeout(()=>{if(!rawT.length)note('読み込みに時間がかかっています。通信環境を確かめて、ページを開き直してください。')},10000);
-let userSubs=[];let topicsServer=false;
-async function seedIfEmpty(){if(!owner||!topicsServer||rawT.length)return;const W=[['好き','感情'],['転ぶ','動き'],['嬉しい','感情'],['歩く','動き'],['見る','動き'],['悲しい','感情'],['怒る','感情'],['目を輝かせる','表情'],['驚く','感情'],['走る','動き'],['笑う','表情']];
-  const now=Date.now();for(let i=0;i<W.length;i++){try{await db.doc('topics/s'+String(11-i).padStart(2,'0')).set({word:W[i][0],by:'',at:now-i*1000,cat:W[i][1]})}catch(e){}}}
+const timer=setTimeout(()=>{if(!loaded){$('#notice').textContent='読み込みに時間がかかっています。通信環境を確かめて、ページを開き直してください。'}},10000);
+let userSubs=[];
 try{
   firebase.initializeApp(FB_CONFIG);fs=firebase.firestore();auth=firebase.auth();
-  db={collection:p=>({onSnapshot:(f,e)=>fs.collection(p).onSnapshot(s=>f(wrapQ(s)),e||(()=>{}))}),
-      doc:p=>({set:v=>fs.doc(p).set(v),delete:()=>fs.doc(p).delete(),get:()=>fs.doc(p).get().then(wrapD),onSnapshot:(f,e)=>fs.doc(p).onSnapshot(s=>f(wrapD(s)),e||(()=>{}))})};
-  let got=0;const done=()=>{if(++got>=3){clearTimeout(timer);note('');if(got===3)setTimeout(freezeAwards,1500)}};
-  db.collection('topics').onSnapshot(s=>{rawT=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache)topicsServer=true;refilter();done();soon();seedIfEmpty()},()=>{clearTimeout(timer);note('種を読み込めませんでした。')});
-  db.collection('entries').onSnapshot(s=>{rawE=s.docs.map(x=>({id:x.id,...x.data()}));refilter();done();soon();if(!$('#adm').hidden)admMod()});
-  db.doc('mod/bans').onSnapshot(s=>{bans=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];refilter();soon()});
-  db.collection('mod').onSnapshot(s=>{const o={};s.docs.forEach(x=>{if(!x.id.startsWith('aw-'))return;const v=x.data();if(v&&Array.isArray(v.people)&&Array.isArray(v.buds))o[+x.id.slice(3)]=v});frozen=o;modLoaded=true;soon()});
-  db.doc('mod/settings').onSnapshot(s=>{guestOK=!(s.exists&&s.data().guest===false);$('#loginGuest').hidden=!guestOK;if(!$('#adm').hidden)admToday()});
-  db.doc('mod/notice').onSnapshot(s=>{notice=s.exists&&typeof s.data().text==='string'?s.data().text.slice(0,60):'';showBand()});
-  db.doc('mod/today').onSnapshot(s=>{todayPick=s.exists&&s.data().date?{date:s.data().date,tid:s.data().tid}:null;soon();if(!$('#adm').hidden)admToday()});
-  db.doc('mod/dismissed').onSnapshot(s=>{dismissed=s.exists&&Array.isArray(s.data().ids)?[...s.data().ids]:[];if(!$('#adm').hidden)admMod()});
-  db.collection('profiles').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();if(v&&typeof v.nick==='string'&&v.nick.trim())o[x.id]=v.nick.trim().slice(0,20)});nicks=o;soon()});
-  db.collection('likes').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();o[x.id]=Array.isArray(v.ids)?v.ids:[]});likes=o;done();soon()});
+  try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  const col=(p,f)=>fs.collection(p).onSnapshot(f,()=>{});
+  const doc=(p,f)=>fs.doc(p).onSnapshot(s=>f(s.exists?s.data()||{}:null),()=>{});
+  let got=0;const done=()=>{if(++got===3){loaded=true;clearTimeout(timer);setTimeout(()=>{freezeAwards();maybeOld()},2000)}};
+  col('topics',s=>{S.topics=s.docs.map(x=>({id:x.id,hk:null,...x.data()}));if(deck&&deck.some(id=>!S.topics.find(t=>t.id===id)))deck=null;if(!s.metadata.fromCache||S.topics.length)done();soon();afterLoad()});
+  col('entries',s=>{S.entries=s.docs.map(x=>({id:x.id,ex:'',src:'',tags:[],...x.data()}));if(!s.metadata.fromCache||S.entries.length)done();soon();afterLoad();maybeOld()});
+  col('likes',s=>{const o={};s.docs.forEach(x=>{const v=x.data()||{},at=v.at||{};o[x.id]={};(Array.isArray(v.ids)?v.ids:[]).forEach(id=>o[x.id][id]=at[id]||1)});S.likes=o;done();soon()});
+  col('react',s=>{const h={},u={},t={};s.docs.forEach(x=>{const v=x.data()||{};h[x.id]=v.hag||{};u[x.id]=v.used||{};t[x.id]=v.thanks||{}});S.hag=h;S.used=u;S.thanks=t;soon()});
+  col('profiles',s=>{const o={};s.docs.forEach(x=>{const v=x.data()||{};o[x.id]={nick:typeof v.nick==='string'?v.nick.trim().slice(0,20):'',joined:v.joined||0,guest:!!v.guest}});S.users=o;soon()});
+  col('mod',s=>{const fz={};s.docs.forEach(x=>{const v=x.data()||{},id=x.id;
+    if(id.startsWith('aw-')){if(Array.isArray(v.people)&&Array.isArray(v.buds))fz[+id.slice(3)]=v;return}
+    if(id==='bans')S.bans=Array.isArray(v.ids)?v.ids:[];
+    if(id==='dismissed')S.dismissed=Array.isArray(v.ids)?v.ids:[];
+    if(id==='notice')S.notice=typeof v.text==='string'?v.text.slice(0,60):'';
+    if(id==='today')S.todayPick=v.date?{date:v.date,tid:v.tid}:null;
+    if(id==='settings'){S.guestOK=v.guest!==false;S.shareOK=v.share===true}
+    if(id==='weather')S.wxPick=v.date?{date:v.date,k:v.k}:null;
+    if(id==='manual')S.manual={add:Array.isArray(v.add)?v.add:[],rm:Array.isArray(v.rm)?v.rm:[]};});
+    frozen=fz;$('#loginGuest').hidden=!S.guestOK;soon();afterLoad()});
   auth.onAuthStateChanged(async u=>{
     userSubs.forEach(f=>{try{f()}catch(e){}});userSubs=[];
-    me=u?u.uid:null;owner=false;saved=[];myReports=[];reports={};
-    $('#loginBtn').hidden=!!u;$('#admBtn').hidden=true;
+    ME=u?u.uid:null;isAnon=!!(u&&u.isAnonymous);isOwner=false;prefsLoaded=false;S.consent=false;S.memo={};S.saves={};S.myRk={};S.myRn={};tidy=false;
+    $('#loginBtn').hidden=!!u;$('#adm').hidden=true;
     if(u){
-      try{await fs.doc('admin/check').get();owner=true}catch(e){owner=false}
-      if(owner){$('#admBtn').hidden=false;userSubs.push(fs.collection('reports').onSnapshot(s=>{const o={};s.docs.forEach(x=>{const v=x.data();o[x.id]=Array.isArray(v.ids)?v.ids:[]});reports=o;if(o[me])myReports=o[me];const n=reportList().length;$('#admBtn').textContent=n?`管理・見本（通報${n}）`:'管理・見本';if(!$('#adm').hidden)admMod()},()=>{}));seedIfEmpty();setTimeout(freezeAwards,2500)}
-      else userSubs.push(fs.doc('reports/'+me).onSnapshot(s=>{myReports=s.exists&&Array.isArray((s.data()||{}).ids)?[...s.data().ids]:[];soon()},()=>{}));
-      userSubs.push(fs.doc('users/'+me+'/data/saves').onSnapshot(s=>{saved=s.exists&&Array.isArray((s.data()||{}).ids)?[...s.data().ids]:[];soon()},()=>{}));
-      refilter();
-      setTimeout(()=>{if(me&&!myNick())askNick()},1200);
-    }else{refilter()}
+      try{await fs.doc('admin/check').get();isOwner=true}catch(e){isOwner=false}
+      if(isOwner)userSubs.push(fs.collection('reports').onSnapshot(s=>{const o={},rk={},rn={};s.docs.forEach(x=>{const v=x.data()||{};o[x.id]=Array.isArray(v.ids)?v.ids:[];for(const [e,k] of Object.entries(v.kinds||{}))rk[x.id+'|'+e]=k;for(const [e,n] of Object.entries(v.notes||{}))rn[x.id+'|'+e]=n});S.reports=o;S.rk=rk;S.rnote=rn;const me=s.docs.find(x=>x.id===ME);S.myRk=me?(me.data().kinds||{}):{};S.myRn=me?(me.data().notes||{}):{};soon()},()=>{}));
+      else userSubs.push(fs.doc('reports/'+u.uid).onSnapshot(s=>{const v=s.exists?s.data()||{}:{};S.reports={[u.uid]:Array.isArray(v.ids)?v.ids:[]};S.myRk=v.kinds||{};S.myRn=v.notes||{};soon()},()=>{}));
+      userSubs.push(fs.doc('users/'+u.uid+'/data/saves').onSnapshot(s=>{const v=s.exists?s.data()||{}:{};const at=v.at||{};const m={};(Array.isArray(v.ids)?v.ids:[]).forEach(id=>m[id]=at[id]||1);S.saves={[u.uid]:m};S.memo=v.memo||{};soon()},()=>{}));
+      userSubs.push(fs.doc('users/'+u.uid+'/data/prefs').onSnapshot(s=>{const v=s.exists?s.data()||{}:{};S.consent=!!v.consent;const first=!prefsLoaded;S.inboxSeen=v.inboxSeen||Date.now();if(first)seenBefore=S.inboxSeen;prefsLoaded=true;soon();if(first){if(!s.exists)pushPrefs();setTimeout(maybeOld,800)}},()=>{}));
+      setTimeout(()=>{if(ME&&!myNick()&&loaded){$('#nickDlg').querySelector('input').value='';openD('nickDlg')}},1500);
+      if(isOwner)setTimeout(freezeAwards,2500);
+    }
     forceRender();
   });
-}catch(e){clearTimeout(timer);note('読み込めませんでした。ページを開き直してください。')}
+}catch(e){clearTimeout(timer);$('#notice').textContent='読み込めませんでした。ページを開き直してください。'}
 }
 </script>
 </body>
