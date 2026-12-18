@@ -319,6 +319,23 @@ header,#band{background:var(--paper)!important}
 .txw{position:relative;display:inline-block}
 .txf{position:absolute;pointer-events:none;-webkit-text-fill-color:initial}
 .ent li{transition:background .5s,border-color .5s}
+#guide{position:fixed;inset:0;z-index:20;max-width:none;margin:0;padding:16px;background:rgba(0,0,0,.4);display:grid;place-items:center;overflow:auto}
+#guide[hidden]{display:none}
+#guide .gin{position:relative;width:min(100%,460px);max-height:calc(100vh - 32px);overflow:auto;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:18px 18px 16px}
+#guide .gx{position:absolute;top:6px;right:6px;border:0;background:none;font-size:22px;min-width:40px;min-height:40px;color:var(--mute)}
+.addbox{margin:6px 0 0!important;border:2px solid var(--hana)!important;background:color-mix(in srgb,var(--hana2) 45%,var(--paper))!important;padding:12px 14px!important}
+.addh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.addh svg{width:28px;height:36px;flex:none}
+.addh b{display:block;font:800 16px "Shippori Mincho",serif;letter-spacing:.04em}
+.addh small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.addbox .qrow input{font-size:17px;min-height:46px;background:#fff;border:1px solid var(--line);padding:8px 10px}
+.addbox .qrow .pri{min-height:46px;padding:0 18px}
+.listh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:34px 0 6px;padding-top:14px;border-top:1px solid var(--ink)}
+.listh b{font:800 17px "Shippori Mincho",serif;letter-spacing:.06em}
+.listh span{font-size:13px;color:var(--mute)}
+.exl{display:inline-block;font-size:10px;letter-spacing:.1em;color:var(--mute);border:1px solid var(--line);padding:0 5px;margin-right:6px;vertical-align:2px;font-style:normal}
+#adm,#admBtn{background:#fff!important}
+#adm input,#adm button:not(.pri):not([aria-pressed=true]){background:#fff}
 #wx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 body{background:transparent!important}
 footer{max-width:900px;margin:0 auto;padding:10px max(3vw,14px) 90px;text-align:center;font-size:12px;color:var(--mute)}
@@ -353,7 +370,7 @@ footer button{border:0;background:none;color:var(--mute);text-decoration:underli
   <nav class="tabs" id="tabs"><button data-v="today" aria-selected="true">今日の種</button><button data-v="list">種一覧</button><button data-v="hanakai" hidden>花会</button><button data-v="garden">自分の庭</button></nav>
 </header>
 <div id="band" hidden></div>
-<section id="guide" hidden aria-label="はじめての方へ"><div class="gin">
+<section id="guide" hidden aria-label="はじめての方へ" role="dialog" aria-modal="true"><div class="gin"><button id="guideX" aria-label="閉じる" class="gx">×</button>
   <p class="gh">はじめての方へ</p>
   <ul class="gl">
     <li><svg aria-hidden="true"><use href="#seed"/></svg><div><b>種</b>言い換えたいお題の言葉です。誰でもまけます。</div></li>
@@ -543,7 +560,7 @@ function entCard(e,showTopic,memo){
   const fls=n>=FULL?FLP.map(([l,t,z,o])=>`<svg class="txf" viewBox="-50 -50 100 100" style="left:${l};top:${t};width:${z}px;height:${z}px;opacity:${o}" aria-hidden="true"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg>`).join(''):'';
   return `<li class="${n>=FULL?'full':''}"${tint} data-eid="${esc(e.id)}" id="b-${esc(e.id)}">${t?`<span class="from">「${esc(t.word)}」についた蕾</span>`:''}<div class="tx">${lastWeekVase.has(e.id)?'<span class="ichi"><svg aria-hidden="true"><use href="#b-vase"/></svg>先週の一輪挿し</span>':''}<span class="txw">${esc(e.text)}${fls}</span></div>
   <div class="acts"><button data-like="${esc(e.id)}" class="${liked?'on':''}" aria-label="花びらを贈る" aria-pressed="${liked}">${bloomSVG(n,freshPetal===e.id&&liked)}<span>${n>=FULL?`<b class="mank">満開</b><small>・${n}枚</small>`:`${n}<small>/${FULL}</small>`}</span></button><button data-save="${esc(e.id)}" aria-label="${sv?'押し花帳から外す':'押し花帳に挟む'}" aria-pressed="${sv}"><svg class="shiori" aria-hidden="true"><use href="#${sv?'shi1':'shi0'}"/></svg></button></div>
-  ${e.ex?`<div class="ex">${esc(e.ex)}</div>`:''}${e.src?`<div class="src">出典：${esc(e.src)}</div>`:''}
+  ${e.ex?`<div class="ex"><span class="exl">例文</span>${esc(e.ex)}</div>`:''}${e.src?`<div class="src">出典：${esc(e.src)}</div>`:''}
   ${chips?`<div class="lfrow">${chips}</div><div class="lfmean" aria-live="polite"></div>`:''}
   <div class="meta">${(e.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span>${who(e.by)}・${ago(e.at)}</span>${isBan(e.by)?'<span class="banl">BAN中</span>':''}${e.edited?'<span class="edl">編集済み</span>':''}${uc?`<span class="usedn">使った人 ${uc}</span>`:''}</div>
   <div class="row2"><button class="hgb" data-hopen="${esc(e.id)}" aria-expanded="${hopen.has(e.id)}">${leaf.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')} 葉書を送る</button>${e.by!==ME?`<button class="used${iu?' on':''}" data-used="${esc(e.id)}" aria-pressed="${iu}">${iu?'使いました ✓':'使いました'}</button>`:''}${S.shareOK?`<button data-share="b" data-id="${esc(e.id)}">共有</button>`:''}<button data-card="${esc(e.id)}">画像にする</button><span class="sp"></span>${e.by===ME&&!e.edited?`<button data-edit="${esc(e.id)}">編集</button>`:''}${e.by===ME?`<button class="del" data-del="${esc(e.id)}">削除</button>`:(reported?'<span class="rep done">通報済み</span>':`<button class="rep" data-report="${esc(e.id)}">通報</button>`)}</div>
@@ -566,8 +583,10 @@ const formOpen=new Set();
 const banNote='<p class="notice">このアカウントは管理者によって投稿が止められています。</p>';
 function entForm(tid,hk){const d=dr(tid),open=formOpen.has(tid)||d.text||d.ex||d.tags.length;
   if(hk&&visE().some(e=>e.tid===tid&&e.by===ME))return '<p class="notice">この月の花会には、もう蕾をつけました。花会はひとり1つまでです。</p>';
-  return `${isBan(ME)?banNote:''}<form class="add compact${open?' open':''}" data-tid="${esc(tid)}"${isBan(ME)?' hidden':''} style="margin:0 0 14px">
-    <div class="qrow"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg><input name="text" maxlength="60" placeholder="${hk?'花会の蕾をつける（ひとり1つ）':'蕾をつける（言い換えを入力）'}" required aria-label="言い換え" value="${esc(d.text)}"><button class="pri">つける</button></div>
+  const tw=(S.topics.find(t=>t.id===tid)||{}).word||'';
+  return `${isBan(ME)?banNote:''}<form class="add compact addbox${open?' open':''}" data-tid="${esc(tid)}"${isBan(ME)?' hidden':''}>
+    <div class="addh"><svg aria-hidden="true" viewBox="10 4 40 52"><use href="#bud"/></svg><span><b>あなたの言い換えを、蕾としてつける</b><small>「${esc(tw)}」を、あなたならどう言い換えますか？</small></span></div>
+    <div class="qrow"><input name="text" maxlength="60" placeholder="${hk?'花会の蕾（ひとり1つ）':'ここに言い換えを書く'}" required aria-label="言い換え" value="${esc(d.text)}"><button class="pri">つける</button></div>
     <div class="more"><p class="nickp">名前：<b class="who">${esc(myNick()||'まだ決めていません')}</b>（変更は「自分の庭」から）</p>
     <textarea name="ex" rows="2" maxlength="200" placeholder="例文（なくてもOK）" aria-label="例文">${esc(d.ex)}</textarea>
     <input name="src" maxlength="60" placeholder="出典（ほかの作品の言い回しのとき・任意）" aria-label="出典" value="${esc(d.src)}">
@@ -577,7 +596,7 @@ function entList(tid,hk){
   let es=entOf(tid);if(tagF)es=es.filter(e=>(e.tags||[]).includes(tagF));
   es.sort(sort==='pop'?(a,b)=>likeCount(b.id)-likeCount(a.id)||b.at-a.at:(a,b)=>b.at-a.at);
   const k=tid+'|'+sort+'|'+(tagF||''),isOpen=opened.has(k),top=isOpen?es:es.slice(0,TOP),rest=es.length-TOP;
-  return `${entForm(tid,hk)}<div class="bar"><span class="seg"><button data-sort="pop" aria-pressed="${sort==='pop'}">人気順</button><button data-sort="new" aria-pressed="${sort==='new'}">新着順</button></span></div>
+  return `${entForm(tid,hk)}<div class="listh"><b>みんながつけた蕾（言い換え）</b><span>${entOf(tid).length}つ</span></div><div class="bar"><span class="seg"><button data-sort="pop" aria-pressed="${sort==='pop'}">人気順</button><button data-sort="new" aria-pressed="${sort==='new'}">新着順</button></span></div>
   <div class="bar">${TAGS.map(g=>`<button class="chip" data-tagf="${g}" aria-pressed="${tagF===g}">${g}</button>`).join('')}</div>
   <ul class="ent">${top.map(e=>entCard(e)).join('')||`<li class="empty" style="display:block"><svg aria-hidden="true"><use href="#fl"/></svg>${tagF?'このニュアンスの蕾はまだありません':'まだ蕾がついていません。最初の蕾をつけてみましょう'}</li>`}</ul>
   ${!isOpen&&rest>0?`<button class="budbtn" data-openbud="${esc(k)}"><span class="budart" aria-hidden="true"><svg class="b1"><use href="#bud"/></svg><svg class="b2"><use href="#fl"/></svg></span><span>あと${rest}つの蕾<small>押すと見られます</small></span></button>`:''}`}
@@ -945,6 +964,8 @@ $('#oldOk').addEventListener('click',()=>{S.consent=true;pushPrefs();closeD('old
 $('#oldGarden').addEventListener('click',()=>{S.consent=true;pushPrefs();closeD('oldDlg');go('garden')});
 function showGuide(v){const g=$('#guide');g.hidden=!v;if(v)$('#gfl').innerHTML=bloomSVG(3)}
 $('#guideOk').addEventListener('click',()=>{showGuide(false);LS('guide',1)});
+$('#guideX').addEventListener('click',()=>{showGuide(false);LS('guide',1)});
+$('#guide').addEventListener('click',e=>{if(e.target.id==='guide'){showGuide(false);LS('guide',1)}});
 $('#helpBtn').addEventListener('click',()=>{const g=$('#guide');showGuide(g.hidden)});
 if(!LS('guide'))showGuide(true);
 
@@ -987,10 +1008,12 @@ const timer=setTimeout(()=>{if(!loaded){$('#notice').textContent='読み込み�
 let userSubs=[];
 try{
   firebase.initializeApp(FB_CONFIG);fs=firebase.firestore();auth=firebase.auth();
-  try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-  const col=(p,f)=>fs.collection(p).onSnapshot(f,()=>{});
+  let errShown=false;
+  const onErr=p=>err=>{const c=(err&&err.code)||'';if(loaded||errShown)return;errShown=true;clearTimeout(timer);
+    $('#notice').textContent=c==='resource-exhausted'?'今日の読み込みの上限に達したため、いまは表示できません。夕方5時ごろ（日本時間）に元に戻ります。':c==='permission-denied'?'データを読み込む許可がありません（管理者の方へ：Firebaseのルールを確かめてください）。':'読み込めませんでした（'+(c||'不明なエラー')+'）。通信環境を確かめて、ページを開き直してください。';$('#notice').hidden=false};
+  const col=(p,f)=>fs.collection(p).onSnapshot(f,onErr(p));
   const doc=(p,f)=>fs.doc(p).onSnapshot(s=>f(s.exists?s.data()||{}:null),()=>{});
-  let got=0;const done=()=>{if(++got===3){loaded=true;clearTimeout(timer);setTimeout(()=>{freezeAwards();maybeOld()},2000)}};
+  let got=0;const done=()=>{if(++got===3&&!loaded){loaded=true;clearTimeout(timer);setTimeout(()=>{freezeAwards();maybeOld()},2000)}};
   col('topics',s=>{S.topics=s.docs.map(x=>({id:x.id,hk:null,...x.data()}));if(deck&&deck.some(id=>!S.topics.find(t=>t.id===id)))deck=null;if(!s.metadata.fromCache||S.topics.length)done();soon();afterLoad()});
   col('entries',s=>{S.entries=s.docs.map(x=>({id:x.id,ex:'',src:'',tags:[],...x.data()}));if(!s.metadata.fromCache||S.entries.length)done();soon();afterLoad();maybeOld()});
   col('likes',s=>{const o={};s.docs.forEach(x=>{const v=x.data()||{},at=v.at||{};o[x.id]={};(Array.isArray(v.ids)?v.ids:[]).forEach(id=>o[x.id][id]=at[id]||1)});S.likes=o;done();soon()});
