@@ -131,7 +131,7 @@ main{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 60px}
 .bl.fullb{filter:drop-shadow(0 0 3px var(--hana2))}
 .newp{transform-box:fill-box;animation:petal .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes petal{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
-.ent li.full{border-color:var(--hana);background:linear-gradient(120deg,var(--paper) 55%,var(--hana2))}
+.ent li.full{border-color:var(--hana);background:linear-gradient(120deg,color-mix(in srgb,var(--hana2) 22%,var(--paper)) 0%,color-mix(in srgb,var(--hana2) 40%,var(--paper)) 50%,var(--hana2))}
 .gstats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .petals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:11px;color:var(--mute)}
 .petals svg{width:100%;height:44px;display:block}
@@ -314,8 +314,7 @@ header,#band{background:var(--paper)!important}
 .tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hanaInk);margin-left:5px;vertical-align:3px}
 .newl{font-size:10px;color:#fff;background:var(--hanaInk);padding:0 5px;border-radius:2px;margin-right:4px;vertical-align:1px}
 .hanaC{color:var(--hanaT);transition:color .4s}
-.ent li.full .tx{background:linear-gradient(90deg,#151515 0%,#151515 15%,var(--hanaInk) 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.ent li.full .tx .ichi{-webkit-text-fill-color:var(--hanaInk);color:var(--hanaInk)}
+.ent li.full .tt{color:var(--hanaInk);background:linear-gradient(90deg,#151515 0%,#151515 15%,var(--hanaInk) 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:slice;box-decoration-break:slice}
 .txw{position:relative;display:inline-block}
 .txf{position:absolute;pointer-events:none;-webkit-text-fill-color:initial}
 .ent li{transition:background .5s,border-color .5s}
@@ -558,7 +557,7 @@ function entCard(e,showTopic,memo){
   const tint=n>0&&n<FULL?` style="background:linear-gradient(120deg,var(--paper) ${70-n*10}%,color-mix(in srgb,var(--hana2) ${n*28}%,var(--paper)));border-color:color-mix(in srgb,var(--hana) ${n*25}%,var(--line))"`:'';
   const FLP=[['-16px','-12px',22,1],['-12px','calc(100% - 6px)',15,.85],['calc(100% - 4px)','-14px',24,1],['calc(100% + 12px)','12px',14,.85],['45%','-16px',13,.8],['75%','calc(100% - 2px)',12,.75]];
   const fls=n>=FULL?FLP.map(([l,t,z,o])=>`<svg class="txf" viewBox="-50 -50 100 100" style="left:${l};top:${t};width:${z}px;height:${z}px;opacity:${o}" aria-hidden="true"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg>`).join(''):'';
-  return `<li class="${n>=FULL?'full':''}"${tint} data-eid="${esc(e.id)}" id="b-${esc(e.id)}">${t?`<span class="from">「${esc(t.word)}」についた蕾</span>`:''}<div class="tx">${lastWeekVase.has(e.id)?'<span class="ichi"><svg aria-hidden="true"><use href="#b-vase"/></svg>先週の一輪挿し</span>':''}<span class="txw">${esc(e.text)}${fls}</span></div>
+  return `<li class="${n>=FULL?'full':''}"${tint} data-eid="${esc(e.id)}" id="b-${esc(e.id)}">${t?`<span class="from">「${esc(t.word)}」についた蕾</span>`:''}<div class="tx">${lastWeekVase.has(e.id)?'<span class="ichi"><svg aria-hidden="true"><use href="#b-vase"/></svg>先週の一輪挿し</span>':''}<span class="txw"><span class="tt">${esc(e.text)}</span>${fls}</span></div>
   <div class="acts"><button data-like="${esc(e.id)}" class="${liked?'on':''}" aria-label="花びらを贈る" aria-pressed="${liked}">${bloomSVG(n,freshPetal===e.id&&liked)}<span>${n>=FULL?`<b class="mank">満開</b><small>・${n}枚</small>`:`${n}<small>/${FULL}</small>`}</span></button><button data-save="${esc(e.id)}" aria-label="${sv?'押し花帳から外す':'押し花帳に挟む'}" aria-pressed="${sv}"><svg class="shiori" aria-hidden="true"><use href="#${sv?'shi1':'shi0'}"/></svg></button></div>
   ${e.ex?`<div class="ex"><span class="exl">例文</span>${esc(e.ex)}</div>`:''}${e.src?`<div class="src">出典：${esc(e.src)}</div>`:''}
   ${chips?`<div class="lfrow">${chips}</div><div class="lfmean" aria-live="polite"></div>`:''}
@@ -905,7 +904,9 @@ const TERMS={rule:`<b class="dh">利用規約</b><p>言の花の束（ことの�
 <h4>ほかの作品の言い回し</h4><p>小説や漫画などの言い回しを紹介してもかまいませんが、出典の欄に作品名を書いてください。長い文の書き写しはできません。出典つきの言い回しは、上の「自由に使える」の対象外です。</p>
 <h4>年齢</h4><p>年齢の制限はありません。ただし、本名・学校名・住所など、あなたが特定される情報は書かないでください。</p>
 <h4>運営からの対応</h4><p>規約に反する投稿は、予告なく消したり、投稿を止めたり（BAN）することがあります。</p>`,
-priv:`<b class="dh">プライバシー</b><p>ほかの人に見えるのは、ニックネーム・つけた蕾・まいた種・受賞の証・蕾の数だけです。Googleアカウントの名前やメールアドレスは表示しません。</p><p>もらった花びらの合計・押し花帳・押し花にされた数・届いたものは、あなたにだけ見えます。</p><p>データの保存には Google の Firebase を使っています。</p>`,
+priv:`<b class="dh">プライバシー</b><p>ほかの人に見えるのは、ニックネーム・つけた蕾・まいた種・受賞の証・蕾の数だけです。Googleアカウントの名前やメールアドレスは表示しません。</p><p>もらった花びらの合計・押し花帳・押し花にされた数・届いたものは、あなたにだけ見えます。</p><h4>預かる情報</h4><p>Googleでログインすると、そのアカウントのメールアドレスと名前が、ログインのしくみ（Google の Firebase）に記録されます。運営者は確かめられますが、ほかの人には見えません。ゲストで参加した場合は、メールアドレスも名前も記録されません。</p><p>サイトのデータ（ニックネーム・蕾・種・花びら・葉書・押し花帳など）も、Firebase に保存しています。</p>
+<h4>使いみち</h4><p>預かった情報は、ログインと、荒らしや迷惑な投稿への対応だけに使います。広告や、ほかの目的には使いません。ほかの人や会社に渡すこともありません。</p>
+<h4>消してほしいとき</h4><p>アカウントや投稿を消してほしいときは、X の DM（@asa_nohizashi）で連絡してください。確かめたうえで消します。</p>`,
 ask:`<b class="dh">お問い合わせ</b><p>運営者：あさ</p><p>ご連絡は、X（旧Twitter）の <b>@asa_nohizashi</b> へDMでお願いします。</p><p>ハッシュタグ：#ことのはのたば</p>`};
 function showTerms(k){$('#termsIn').innerHTML=TERMS[k];openD('termsDlg')}
 
