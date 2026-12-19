@@ -232,8 +232,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .src{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .whob{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 .whob.win{color:var(--hanaInk)}
-.bdg{display:inline-flex;gap:1px;vertical-align:-3px;margin-left:2px}.bdg svg{width:17px;height:17px}
+.bdg{display:inline-flex;gap:1px;vertical-align:-3px;margin-left:2px}.bdg svg{width:17px;height:17px;display:block}.bdgb{cursor:pointer;padding:2px;margin:-2px 0;border-radius:4px;display:inline-block}.bdgb:hover{background:var(--line)}
+.bdginfo{display:flex;gap:12px;align-items:center}.bdginfo svg{width:44px;height:44px;flex:none}.bdginfo .dh{display:block;margin:0}
 .usedn{font-size:12px;color:var(--mute)}
+.favb{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border-color:var(--hana);color:var(--hanaInk)}.favb svg{width:18px;height:18px}.favb.on{background:var(--hana2);font-weight:700}
 /* スワイプ */
 .deck{position:relative;touch-action:pan-y}
 .deck .hero{margin-bottom:8px;padding-left:30px;padding-right:30px}
@@ -320,6 +322,14 @@ header,#band{background:var(--paper)!important}
 .ent li{transition:background .5s,border-color .5s}
 #guide{position:fixed;inset:0;z-index:20;max-width:none;margin:0;padding:16px;background:rgba(0,0,0,.4);display:grid;place-items:center;overflow:auto}
 #guide[hidden]{display:none}
+#guide .gterms{margin:4px 0 12px;font-size:13px;color:var(--mute);text-align:center}#guide .gterms .link{color:var(--hanaInk);font-weight:700;text-decoration:underline;padding:0;min-height:0}
+#guide .gin>.pri{width:100%}#guide .gtourb{width:100%;margin-top:8px;border:1.5px solid var(--hanaInk);color:var(--hanaInk);background:#fff;font-weight:700}
+#tourBlock{position:fixed;inset:0;z-index:30}#tourBlock[hidden],#tourHole[hidden],#tourTip[hidden]{display:none}
+#tourHole{position:fixed;z-index:31;border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);outline:2px solid #fff;pointer-events:none;transition:all .3s ease}
+#tourHole.none{box-shadow:0 0 0 9999px rgba(0,0,0,.55);width:0!important;height:0!important;outline:0}
+#tourTip{position:fixed;z-index:32;width:min(340px,calc(100vw - 24px));background:#fff;border:1.5px solid var(--hanaInk);border-radius:10px;padding:14px 14px 10px;box-shadow:0 8px 28px rgba(0,0,0,.3);transition:top .3s ease,left .3s ease}
+#tourTip .tn{font-size:12px;color:var(--hanaInk);font-weight:700;letter-spacing:.05em}#tourTip b{display:block;font:800 17px/1.5 "Shippori Mincho",serif;margin:2px 0 4px}#tourTip p{margin:0 0 10px;font-size:14px;line-height:1.8}
+#tourTip .tb{display:flex;gap:6px;align-items:center}#tourTip .tb .sp{flex:1}#tourTip .tb button{min-height:38px}#tourSkip{color:var(--mute)}
 #guide .gin{position:relative;width:min(100%,460px);max-height:calc(100vh - 32px);overflow:auto;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:18px 18px 16px}
 #guide .gx{position:absolute;top:6px;right:6px;border:0;background:none;font-size:22px;min-width:40px;min-height:40px;color:var(--mute)}
 .addbox{margin:6px 0 0!important;border:2px solid var(--hana)!important;background:color-mix(in srgb,var(--hana2) 45%,var(--paper))!important;padding:12px 14px!important}
@@ -378,9 +388,11 @@ footer button{border:0;background:none;color:var(--mute);text-decoration:underli
     <li><svg aria-hidden="true" viewBox="0 0 20 20" style="width:30px;height:30px;margin:0 3px"><use href="#lf"/></svg><div><b>葉書</b>「情景が浮かぶ」「思わず笑った」など、どこが良かったかを葉っぱで伝えます。</div></li>
     <li><svg aria-hidden="true" viewBox="0 0 24 28" style="width:30px;height:34px;margin:0 3px"><use href="#shi1"/></svg><div><b>押し花帳</b>栞を押すと、気に入った蕾をしまっておけます。「自分の庭」から見られます。</div></li>
   </ul>
-  <p class="mute" style="margin:0 0 6px;font-size:12px">誰かの蕾を自分の作品で使ったら「使いました」で、種をまいてくれた人には「お礼」で気持ちを届けられます。届いたものは「自分の庭」に並びます。</p>
-  <p class="mute" style="margin:0 0 10px;font-size:12px">毎週、花びらをいちばん多く集めた蕾には「今週の一輪挿し」、いちばん多く集めた人には「今週の花冠」が贈られます。</p>
-  <button class="pri" id="guideOk">はじめる</button></div></section>
+  <p class="gterms">はじめる前に、<button class="link" data-terms="rule">利用規約</button>に目を通してください。</p>
+  <button class="pri" id="guideOk">はじめる</button>
+  <button class="gtourb" id="guideTour">詳しい使い方を見る（1分ほど）</button></div></section>
+<div id="tourBlock" hidden></div><div id="tourHole" hidden></div>
+<div id="tourTip" hidden role="dialog" aria-live="polite"><div class="tn" id="tourN"></div><b id="tourH"></b><p id="tourP"></p><div class="tb"><button id="tourSkip" class="link">スキップ</button><span class="sp"></span><button id="tourBack">戻る</button><button id="tourNext" class="pri">次へ</button></div></div>
 <main>
 <p class="notice" id="notice">読み込んでいます…</p>
 <section id="v-today"></section>
@@ -472,7 +484,9 @@ function applySeason(){const k=seasonOf(mon);curSeason=k;const S=SS[k];const r=d
 let ME=null,isOwner=false,isAnon=false,prefsLoaded=false,loaded=false;
 const HK=[['情景','情景が浮かぶ'],['発想','この発想はなかった'],['使いたい','使ってみたい'],['きれい','きれいな言葉'],['笑った','思わず笑った'],['しみた','心にしみた'],['ぞくっ','ぞくっとした'],['きゅっ','胸がきゅっとなった']];
 const TAGS=['明るい','切ない','不穏','コミカル','静か','激しい','上品','くだけた'];
-const CATS=['動き','感情','表情','情景','物','概念','音・声','その他'];
+const CATS=['動き','感情','表情','情景','物','概念','関係','動物','その他'];
+const catsOf=t=>{const a=(Array.isArray(t.cats)&&t.cats.length?t.cats:[t.cat||'その他']).map(c=>CATS.includes(c)?c:'その他');return [...new Set(a)].slice(0,2)};
+const tcats=()=>{const d=dr('__topic');if(!Array.isArray(d.cats))d.cats=[];return d.cats};
 const NG=['死ね','殺す','ころす','しね'];
 const RK=['誹謗中傷・人を傷つける','個人情報','宣伝・スパム','露骨な性的・暴力的な内容','ほかの作品の書き写し（出典なし）','なりすまし','その他'];
 const FULL=4,WK=7*864e5,DAY=864e5;
@@ -529,7 +543,13 @@ function allBadges(){if(bcache)return bcache;const out={};const add=(id,b)=>(out
   return bcache=out}
 const badgesOf=id=>allBadges()[id]||[];
 const bspan=(ws,month)=>month?`${new Date(ws).getMonth()+1}月の花会`:`${md(ws)}〜${md(ws+WK-DAY)}`;
-function badgeHTML(id,max=2){const bs=badgesOf(id).slice(0,max);if(!bs.length)return '';return `<span class="bdg">${bs.map(b=>`<svg role="img" aria-label="${esc(blabel(b))}"><title>${esc(blabel(b))}（${bspan(b.ws,b.month)}）</title><use href="#${bsym(b)}"/></svg>`).join('')}</span>`}
+function badgeHTML(id,max=2){const bs=badgesOf(id).slice(0,max);if(!bs.length)return '';return `<span class="bdg">${bs.map(b=>`<span class="bdgb" role="button" tabindex="0" data-bm="${esc(b.k+'|'+id+'|'+b.ws)}" aria-label="${esc(blabel(b))}（${bspan(b.ws,b.month)}）"><svg aria-hidden="true"><use href="#${bsym(b)}"/></svg></span>`).join('')}</span>`}
+const BD={crown:'その週に、花びらをいちばん多く集めた人に贈られる証です。',vase:'その週に、花びらをいちばん多く集めた蕾をつけた人に贈られる証です。',mankai:'月の花会で、花びらをいちばん多く集めた蕾をつけた人に贈られる証です。'};
+function badgeInfo(key){const [k,id,ws]=key.split('|');const b=badgesOf(id).find(x=>x.k===k&&String(x.ws)===ws);if(!b)return;
+  const desc=k.startsWith('hk:')?`月の花会で、「${k.slice(3)}」の葉書をいちばん多くもらった蕾をつけた人に贈られる証です。`:BD[k]||'';
+  sheet(`<div class="bdginfo"><svg aria-hidden="true"><use href="#${bsym(b)}"/></svg><div><b class="dh">${esc(blabel(b))}</b><span class="mute">${bspan(b.ws,b.month)}</span></div></div><p style="margin:0">${esc(nick(id))}さんの証。${desc}</p>${b.d?`<p class="mute" style="margin:0">${esc(b.d)}</p>`:''}<button data-close="sheet">閉じる</button>`)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.bdgb');if(!t||tidy)return;e.preventDefault();e.stopPropagation();badgeInfo(t.dataset.bm)},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('bdgb')){e.preventDefault();badgeInfo(e.target.dataset.bm)}});
 const isWin=id=>{const lw=weekStart(Date.now())-WK,ms=monthStart(Date.now()-35*DAY);return badgesOf(id).some(b=>b.month?b.ws===ms:b.ws===lw)};
 const who=id=>id?`<button class="whob${isWin(id)?' win':''}" data-person="${esc(id)}">${esc(nm(id))}</button>${badgeHTML(id)}`:'<span>はじめの種</span>';
 
@@ -646,26 +666,30 @@ function vList(){
   const ph={all:'種・蕾・人をまとめてさがす',seed:'種をさがす',bud:'蕾（言い換え・例文）をさがす',person:'人（ニックネーム）をさがす'}[sMode];
   const top=`<div class="bar" style="margin-top:0;margin-bottom:6px"><input id="listQ" placeholder="${ph}" value="${esc(q)}" aria-label="${ph}"></div>${q?'':`<div class="bar" style="margin:0 0 10px"><span class="seg">${[['all','すべて'],['seed','種'],['bud','蕾'],['person','人']].map(([m,l])=>`<button data-smode="${m}" aria-pressed="${sMode===m}">${l}</button>`).join('')}</span></div>`}`;
   if(q)return top+searchHTML(q);
-  let ts=plainT();if(catF)ts=ts.filter(t=>t.cat===catF);
+  let ts=plainT();if(catF)ts=ts.filter(t=>catsOf(t).includes(catF));
   ts.sort(lsort==='few'?(a,b)=>entOf(a.id).length-entOf(b.id).length||b.at-a.at:(a,b)=>b.at-a.at);
-  return `${top}${hotHTML()}${isBan(ME)?banNote:''}<form class="add" id="topicF"${isBan(ME)?' hidden':''}><h3><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>種をまく</h3><input name="word" maxlength="30" placeholder="言い換えたい言葉（例：笑う）" required aria-label="お題の言葉" value="${esc(dr('__topic').text)}"><div class="cats" role="group" aria-label="分類">${CATS.map(c=>`<button type="button" class="chip" data-tcat="${c}" aria-pressed="${(dr('__topic').cat||'その他')===c}">${c}</button>`).join('')}</div><p class="dup" id="dupMsg" aria-live="polite">${dupHTML(dr('__topic').text)}</p><button class="pri" id="topicBtn"${dupOf(dr('__topic').text)?' disabled':''}>まく</button></form>
+  return `${top}${hotHTML()}${isBan(ME)?banNote:''}<form class="add" id="topicF"${isBan(ME)?' hidden':''}><h3><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>種をまく</h3><input name="word" maxlength="30" placeholder="言い換えたい言葉（例：笑う）" required aria-label="お題の言葉" value="${esc(dr('__topic').text)}"><div class="cats" role="group" aria-label="分類">${CATS.map(c=>`<button type="button" class="chip" data-tcat="${c}" aria-pressed="${tcats().includes(c)}">${c}</button>`).join('')}<span class="mute" style="font-size:12px;align-self:center">ジャンルは2つまで選べます</span></div><p class="dup" id="dupMsg" aria-live="polite">${dupHTML(dr('__topic').text)}</p><button class="pri" id="topicBtn"${dupOf(dr('__topic').text)?' disabled':''}>まく</button></form>
   <div class="bar"><span class="seg"><button data-lsort="new" aria-pressed="${lsort==='new'}">新しい順</button><button data-lsort="few" aria-pressed="${lsort==='few'}">まだ蕾がない順</button></span></div>
   <div class="bar cats">${['すべて',...CATS].map(c=>`<button class="chip" data-catf="${c}" aria-pressed="${(catF||'すべて')===c}">${c}</button>`).join('')}</div>
-  <div class="topics">${ts.map(t=>{const n=entOf(t.id).length,[s,l]=stage(n);return `<button data-topic="${esc(t.id)}" class="st-${s}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(t.word)}</b><span>${l}・蕾${n}つ</span><span class="catl">${t.cat}</span></button>`}).join('')||'<p class="empty" style="grid-column:1/-1">見つかりません</p>'}</div>`}
+  <div class="topics">${ts.map(t=>{const n=entOf(t.id).length,[s,l]=stage(n);return `<button data-topic="${esc(t.id)}" class="st-${s}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(t.word)}</b><span>${l}・蕾${n}つ</span><span class="catl">${catsOf(t).join('・')}</span></button>`}).join('')||'<p class="empty" style="grid-column:1/-1">見つかりません</p>'}</div>`}
 let topicId=null;
 function vTopic(){const t=S.topics.find(x=>x.id===topicId);if(!t)return '<p class="empty">種が見つかりません</p>';
-  return `<button class="back" data-go="list">← 種一覧</button><div class="hero" data-tid="${esc(t.id)}"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><span class="lab">種・${t.by?who(t.by)+'がまきました':'はじめからある種'}</span><div class="word">${esc(t.word)}</div><p class="mute" style="margin:0">蕾${entOf(t.id).length}つ・分類：${t.cat}</p>${heroTools(t)}</div>${entList(t.id,!!t.hk)}`}
+  return `<button class="back" data-go="list">← 種一覧</button><div class="hero" data-tid="${esc(t.id)}"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><span class="lab">種・${t.by?who(t.by)+'がまきました':'はじめからある種'}</span><div class="word">${esc(t.word)}</div><p class="mute" style="margin:0">蕾${entOf(t.id).length}つ・ジャンル：${catsOf(t).join('・')}</p>${heroTools(t)}</div>${entList(t.id,!!t.hk)}`}
 /* ---------- 人の庭 ---------- */
 let personId=null,psort='new';
 function vPerson(){const id=personId;if(!S.users[id])return '<p class="empty">見つかりません</p>';
   let es=visE().filter(e=>e.by===id);es.sort(psort==='pop'?(a,b)=>likeCount(b.id)-likeCount(a.id)||b.at-a.at:(a,b)=>b.at-a.at);
   const ts=plainT().filter(t=>t.by===id);const bs=badgesOf(id);
-  return `<button class="back" data-go="back">← もどる</button><div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div style="width:100%"><div class="pname"><b style="${isWin(id)?'color:var(--hanaInk)':''}">${esc(nick(id))}</b>${badgeHTML(id)}${isBan(id)?'<span class="banl">BAN中</span>':''}</div><p class="pstat">${esc(nick(id))}さんの庭・蕾 ${es.length}個・まいた種 ${ts.length}個</p>${id===ME?'<p class="mute" style="margin:4px 0 0">ほかの人からは、このように見えます。<button class="link" data-go="garden">自分の庭へ</button></p>':''}</div></div>
+  return `<button class="back" data-go="back">← もどる</button><div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div style="width:100%"><div class="pname"><b style="${isWin(id)?'color:var(--hanaInk)':''}">${esc(nick(id))}</b>${badgeHTML(id)}${isBan(id)?'<span class="banl">BAN中</span>':''}</div><p class="pstat">${esc(nick(id))}さんの庭・蕾 ${es.length}個・まいた種 ${ts.length}個</p>${ME&&id!==ME?((S.favs||{})[id]?`<button class="favb on" data-fav="${esc(id)}" aria-pressed="true"><svg aria-hidden="true"><use href="#fl"/></svg>お気に入りの庭（外す）</button>`:`<button class="favb" data-fav="${esc(id)}" aria-pressed="false"><svg aria-hidden="true"><use href="#fl"/></svg>お気に入りの庭にする</button>`)+'<p class="mute" style="margin:4px 0 0;font-size:12px">お気に入りにすると、この人の新しい蕾が自分の庭に届きます。相手には知らされません。</p>':''}${id===ME?'<p class="mute" style="margin:4px 0 0">ほかの人からは、このように見えます。<button class="link" data-go="garden">自分の庭へ</button></p>':''}</div></div>
   ${bs.length?`<div class="medals"><div class="lab2">受賞の証</div>${medalsHTML(bs,false)}</div>`:''}
   ${ts.length?`<div class="lab2">まいた種</div><div class="pseeds">${ts.map(t=>`<button data-topic="${esc(t.id)}">${esc(t.word)}</button>`).join('')}</div>`:''}
   <div class="bar"><span class="seg"><button data-psort="new" aria-pressed="${psort==='new'}">新しい順</button><button data-psort="pop" aria-pressed="${psort==='pop'}">花びらの多い順</button></span></div>
   <ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block">まだ蕾はありません</li>'}</ul>`}
 /* ---------- 自分の庭 ---------- */
+function favHTML(){const ids=Object.keys(S.favs||{}).filter(u=>u!==ME&&S.users[u]);
+  if(!ids.length)return '<p class="mute" style="margin:0 0 10px">まだお気に入りの庭はありません。蕾についている名前を押すとその人の庭が開くので、そこで「お気に入りの庭にする」を押してください。お気に入りにした人の新しい蕾が、ここに並びます。</p>';
+  const es=visE().filter(e=>ids.includes(e.by)).sort((a,b)=>b.at-a.at).slice(0,60);
+  return `<p class="mute" style="margin:0 0 8px">お気に入りの庭の新しい蕾です。誰をお気に入りにしたかは、あなたにだけ見えます。</p><div class="pseeds" style="margin-bottom:12px">${ids.map(u=>`<button data-person="${esc(u)}">${esc(nick(u))}さんの庭</button>`).join('')}</div><ul class="ent">${es.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block">まだ新しい蕾はありません</li>'}</ul>`}
 let gsub='mine';
 function inbox(){const mine=new Set(S.entries.filter(e=>e.by===ME).map(e=>e.id)),myT=new Set(S.topics.filter(t=>t.by===ME).map(t=>t.id));const out=[];
   for(const [u,m] of Object.entries(S.likes)){if(u===ME||isBan(u))continue;for(const [id,at] of Object.entries(m))if(mine.has(id))out.push({u,id,at,k:'petal'})}
@@ -684,14 +708,15 @@ function medalsHTML(bs,withNote){const row=b=>`<div class="medal"><svg aria-hidd
 function vGarden(){
   if(!ME)return '<div class="notice" style="display:grid;gap:10px"><span>ログインかゲストで参加すると、自分の庭が見られます。蕾をつけたり、花びらや葉書を贈ったりもできるようになります。</span><button class="pri" data-login="1">参加する</button></div>';
   const mine=S.entries.filter(e=>e.by===ME).sort((a,b)=>b.at-a.at);const flowers=mine.reduce((n,e)=>n+likeCount(e.id),0);
+  const favIds=Object.keys(S.favs||{}).filter(u=>u!==ME&&S.users[u]);const favNew=gsub!=='fav'&&visE().some(e=>favIds.includes(e.by)&&e.at>(S.favSeen??=(+LS('favSeen')||Date.now())));if(gsub==='fav'){S.favSeen=Date.now();LS('favSeen',S.favSeen)}
   const ib=inbox(),bs=badgesOf(ME);const savedList=S.entries.filter(e=>my('saves')[e.id]&&(owner()||!isBan(e.by)));
   return `<div class="shead"><svg class="bloom" aria-hidden="true"><use href="#fl"/></svg><div><h2 style="font:700 22px 'Shippori Mincho',serif;margin:0 0 2px;letter-spacing:.1em"><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>自分の庭</h2><p class="mute" style="margin:0">${esc(myNick())}さんの庭。<button class="link" data-person="${ME}">ほかの人からの見え方</button></p></div></div>
   <div class="gstats"><div><b>${mine.length}</b><span>つけた蕾</span><span class="only">みんなに見える</span></div><div><b>${flowers}</b><span>もらった花びら</span><span class="only">あなただけ</span></div><div><b>${mine.filter(e=>likeCount(e.id)>=FULL).length}</b><span>満開になった蕾</span><span class="only">あなただけ</span></div></div>
   <div class="inbox"><div class="lab2">届いたもの</div>${ib.length?`<ul>${(inboxAll?ib:ib.slice(0,6)).map(inboxRow).join('')}</ul>${ib.length>6&&!inboxAll?`<button class="link" data-inbox="1">もっと見る（全${ib.length}件）</button>`:''}`:'<p class="mute" style="margin:4px 0 0">まだ届いたものはありません。</p>'}</div>
   <div class="medals"><div class="lab2">受賞の証</div>${bs.length?medalsHTML(bs,true)+'<p class="mute" style="margin:0;font-size:12px">名前の横には、新しい証が2つまで並びます。</p>':'<p class="mute" style="margin:4px 0 0">まだ証はありません。</p>'}</div>
   <details class="nickd"><summary>ニックネーム：<b class="who">${esc(myNick())}</b>（変える）</summary><form class="add" id="nickF" style="margin:8px 0 0"><input name="nick" maxlength="20" value="${esc(myNick())}" aria-label="ニックネーム" required><button class="pri">保存する</button><p class="mute" style="margin:0">つけた蕾や種に表示される名前です。Googleアカウントの名前は表示されません。</p></form></details>
-  <div class="bar" style="margin:16px 0 12px"><span class="seg"><button data-gsub="mine" aria-pressed="${gsub==='mine'}">つけた蕾 ${mine.length}</button><button data-gsub="saved" aria-pressed="${gsub==='saved'}">押し花帳 ${savedList.length}</button></span></div>
-  ${gsub==='saved'?`<p class="mute" style="margin:0 0 10px">栞を押した蕾が、押し花になってここに挟まれます。メモも書けます。どちらもあなただけに見えます。</p><ul class="ent">${savedList.map(e=>entCard(e,true,true)).join('')||'<li class="empty" style="display:block">まだ押し花はありません</li>'}</ul>`:`<ul class="ent">${mine.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block">まだ蕾をつけていません</li>'}</ul>`}
+  <div class="bar" style="margin:16px 0 12px"><span class="seg"><button data-gsub="mine" aria-pressed="${gsub==='mine'}">つけた蕾 ${mine.length}</button><button data-gsub="saved" aria-pressed="${gsub==='saved'}">押し花帳 ${savedList.length}</button><button data-gsub="fav" aria-pressed="${gsub==='fav'}">お気に入りの庭${favNew?`<span class="tdot" aria-label="新しい蕾あり"></span>`:''}</button></span></div>
+  ${gsub==='fav'?favHTML():gsub==='saved'?`<p class="mute" style="margin:0 0 10px">栞を押した蕾が、押し花になってここに挟まれます。メモも書けます。どちらもあなただけに見えます。</p><ul class="ent">${savedList.map(e=>entCard(e,true,true)).join('')||'<li class="empty" style="display:block">まだ押し花はありません</li>'}</ul>`:`<ul class="ent">${mine.map(e=>entCard(e,true)).join('')||'<li class="empty" style="display:block">まだ蕾をつけていません</li>'}</ul>`}
   ${isAnon?`<div class="guestnote" style="margin-top:18px"><span>いまは<b>ゲスト</b>で参加しています。ゲストのままだと、別のスマホやブラウザ、履歴を消したあとには、この記録に戻れません。</span><button class="pri" data-linkg="1">Googleアカウントにつなげて記録を残す</button></div>`:''}
   <p class="mute" style="margin:24px 0 0;font-size:12px;text-align:center">あなたのID：<span style="user-select:all">${esc(ME)}</span>　<button class="link" data-logout="1">ログアウト</button></p>`}
 /* ---------- 花会（2027年から・先取り） ---------- */
@@ -776,7 +801,7 @@ let tidy=false,sheetAct=null;
 function sheet(html){$('#sheetIn').innerHTML=html;openD('sheet')}
 function tidyFor(kind,id){const sb=(a,l,cls='')=>`<button class="${cls}" data-sa="${a}" data-sid="${esc(id)}">${l}</button>`;
   if(kind==='e'){const e=S.entries.find(x=>x.id===id);if(!e)return;sheet(`<b class="dh">蕾「${esc(e.text)}」</b><p class="mute" style="margin:0">${esc(nick(e.by))}さんの蕾</p>${sb('delE','この蕾を消す','red')}${e.by?`<button data-person-tidy="${esc(e.by)}">${esc(nick(e.by))}さんの操作へ</button>`:''}<button data-close="sheet">やめる</button>`)}
-  if(kind==='t'){const t=S.topics.find(x=>x.id===id);if(!t)return;sheet(`<b class="dh">種「${esc(t.word)}」</b><p class="mute" style="margin:0">ついている蕾${entOf(t.id).length}つも一緒に消えます。</p>${sb('delT','この種を消す','red')}<button data-close="sheet">やめる</button>`)}
+  if(kind==='t'){const t=S.topics.find(x=>x.id===id);if(!t)return;sheet(`<b class="dh">種「${esc(t.word)}」</b><p class="mute" style="margin:0">ついている蕾${entOf(t.id).length}つも一緒に消えます。</p>${sb('delT','この種を消す','red')}<div class="lab2" style="margin-top:6px">ジャンルを変える（2つまで）</div><div class="cats">${(S.acats=catsOf(t).slice(),CATS.map(c=>`<button type="button" class="chip" data-acat="${c}" aria-pressed="${S.acats.includes(c)}">${c}</button>`).join(''))}</div><button data-acatgo="${esc(t.id)}">このジャンルにする</button><button data-close="sheet">やめる</button>`)}
   if(kind==='u'){if(id===ME){sheet('<b class="dh">あなた自身です</b><p style="margin:0">自分には片付けの操作はできません。</p><button data-close="sheet">閉じる</button>');return}
     const lw=weekStart(Date.now())-WK,bs=badgesOf(id),n=S.entries.filter(e=>e.by===id).length;
     sheet(`<b class="dh">${esc(nick(id))}さん</b><p class="mute" style="margin:0">蕾${n}個・${(S.users[id]||{}).guest?'ゲスト':'Google'}</p>${sb('nick','名前をリセット','red')}${isBan(id)?sb('unban','BANを解除'):sb('ban','BANする','red')}${sb('wipe',`投稿をすべて消す（蕾${n}個・種${S.topics.filter(t=>t.by===id).length}個）`,'red')}
@@ -823,11 +848,14 @@ document.addEventListener('click',e=>{
   if(d.login){openLogin();return}
   if(d.linkg){linkGoogle();return}
   if(d.logout){auth.signOut();go('today');return}
-  if(d.tcat){dr('__topic').cat=d.tcat;b.parentElement.querySelectorAll('[data-tcat]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(d.tcat){const cs=tcats(),i=cs.indexOf(d.tcat);if(i>=0)cs.splice(i,1);else if(cs.length>=2){toast('ジャンルは2つまで選べます');return}else cs.push(d.tcat);b.parentElement.querySelectorAll('[data-tcat]').forEach(x=>x.setAttribute('aria-pressed',cs.includes(x.dataset.tcat)));return}
+  if(d.acat){const cs=S.acats||(S.acats=[]),i=cs.indexOf(d.acat);if(i>=0)cs.splice(i,1);else if(cs.length>=2){toast('ジャンルは2つまで選べます');return}else cs.push(d.acat);b.parentElement.querySelectorAll('[data-acat]').forEach(x=>x.setAttribute('aria-pressed',cs.includes(x.dataset.acat)));return}
+  if(d.acatgo){const cs=(S.acats||[]).length?S.acats.slice():['その他'];W(fs.doc('topics/'+d.acatgo).update({cat:cs[0],cats:cs}),'ジャンルを変えました').then(()=>{$('#sheet').close();forceRender()});return}
   if(d.catf){catF=d.catf==='すべて'?null:d.catf;forceRender();return}
   if(d.lsort){lsort=d.lsort;forceRender();return}
   if(d.psort){psort=d.psort;forceRender();return}
   if(d.gsub){gsub=d.gsub;forceRender();return}
+  if(d.fav){const f=S.favs||(S.favs={});const on=!f[d.fav];if(on)f[d.fav]=Date.now();else delete f[d.fav];pushFavs(on?'お気に入りの庭にしました':'お気に入りの庭から外しました');forceRender();return}
   if(d.hkseen){S.hkSeen=true;LS('hkSeen',1);forceRender();return}
   if(d.hkgo){S.hkBand=true;go('hanakai');return}
   if(d.smode){sMode=d.smode;forceRender();if(!listQ){const i=$('#listQ');if(i)i.focus()}return}
@@ -874,7 +902,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.classList.contains('eform')){const cur=S.entries.find(x=>x.id===f.dataset.eid);if(!cur||cur.by!==ME||cur.edited)return;const text=f.text.value.trim();if(!text)return;if(hasNG(text+f.ex.value)){toast('使えない言葉が含まれています');return}
     W(fs.doc('entries/'+cur.id).update({text,ex:f.ex.value.trim(),src:f.src.value.trim(),tags:[...f.querySelectorAll('[data-epick][aria-pressed=true]')].map(x=>x.dataset.epick),edited:true,editedAt:Date.now()}),'編集しました').then(ok=>{if(ok){editing=null;forceRender()}});return}
   if(f.id==='topicF'){const w=f.word.value.trim();if(!w)return;if(needNick())return;const dd=dupOf(w);if(dd){toast('「'+dd.word+'」はもう種としてまかれています');return}if(hasNG(w)){toast('使えない言葉が含まれています');return}if(!rateOK('t'))return;
-    const id=wid(w);W(fs.doc('topics/'+id).set({word:w,by:ME,at:Date.now(),cat:dr('__topic').cat||'その他'}),'種をまきました').then(ok=>{if(!ok)return;S.posts.push({k:'t',at:Date.now()});LS('posts',S.posts.slice(-200));delete drafts.__topic;deck=null;topicId=id;prevView='list';view='topic';forceRender()});return}
+    const id=wid(w);W(fs.doc('topics/'+id).set({word:w,by:ME,at:Date.now(),cat:(tcats()[0]||'その他'),cats:(tcats().length?tcats().slice():['その他'])}),'種をまきました').then(ok=>{if(!ok)return;S.posts.push({k:'t',at:Date.now()});LS('posts',S.posts.slice(-200));delete drafts.__topic;deck=null;topicId=id;prevView='list';view='topic';forceRender()});return}
   if(f.classList.contains('add')&&f.dataset.tid){postEntry(f);return}
 });
 let pendingNick=null;
@@ -904,7 +932,7 @@ const TERMS={rule:`<b class="dh">利用規約</b><p>言の花の束（ことの�
 <h4>ほかの作品の言い回し</h4><p>小説や漫画などの言い回しを紹介してもかまいませんが、出典の欄に作品名を書いてください。長い文の書き写しはできません。出典つきの言い回しは、上の「自由に使える」の対象外です。</p>
 <h4>年齢</h4><p>年齢の制限はありません。ただし、本名・学校名・住所など、あなたが特定される情報は書かないでください。</p>
 <h4>運営からの対応</h4><p>規約に反する投稿は、予告なく消したり、投稿を止めたり（BAN）することがあります。</p>`,
-priv:`<b class="dh">プライバシー</b><p>ほかの人に見えるのは、ニックネーム・つけた蕾・まいた種・受賞の証・蕾の数だけです。Googleアカウントの名前やメールアドレスは表示しません。</p><p>もらった花びらの合計・押し花帳・押し花にされた数・届いたものは、あなたにだけ見えます。</p><h4>預かる情報</h4><p>Googleでログインすると、そのアカウントのメールアドレスと名前が、ログインのしくみ（Google の Firebase）に記録されます。運営者は確かめられますが、ほかの人には見えません。ゲストで参加した場合は、メールアドレスも名前も記録されません。</p><p>サイトのデータ（ニックネーム・蕾・種・花びら・葉書・押し花帳など）も、Firebase に保存しています。</p>
+priv:`<b class="dh">プライバシー</b><p>ほかの人に見えるのは、ニックネーム・つけた蕾・まいた種・受賞の証・蕾の数だけです。Googleアカウントの名前やメールアドレスは表示しません。</p><p>もらった花びらの合計・押し花帳・押し花にされた数・届いたもの・お気に入りの庭（誰をお気に入りにしたか）は、あなたにだけ見えます。お気に入りにしても、相手には知らされません。</p><h4>預かる情報</h4><p>Googleでログインすると、そのアカウントのメールアドレスと名前が、ログインのしくみ（Google の Firebase）に記録されます。運営者は確かめられますが、ほかの人には見えません。ゲストで参加した場合は、メールアドレスも名前も記録されません。</p><p>サイトのデータ（ニックネーム・蕾・種・花びら・葉書・押し花帳など）も、Firebase に保存しています。</p>
 <h4>使いみち</h4><p>預かった情報は、ログインと、荒らしや迷惑な投稿への対応だけに使います。広告や、ほかの目的には使いません。ほかの人や会社に渡すこともありません。</p>
 <h4>消してほしいとき</h4><p>アカウントや投稿を消してほしいときは、X の DM（@asa_nohizashi）で連絡してください。確かめたうえで消します。</p>`,
 ask:`<b class="dh">お問い合わせ</b><p>運営者：あさ</p><p>ご連絡は、X（旧Twitter）の <b>@asa_nohizashi</b> へDMでお願いします。</p><p>ハッシュタグ：#ことのはのたば</p>`};
@@ -968,6 +996,41 @@ $('#guideOk').addEventListener('click',()=>{showGuide(false);LS('guide',1)});
 $('#guideX').addEventListener('click',()=>{showGuide(false);LS('guide',1)});
 $('#guide').addEventListener('click',e=>{if(e.target.id==='guide'){showGuide(false);LS('guide',1)}});
 $('#helpBtn').addEventListener('click',()=>{const g=$('#guide');showGuide(g.hidden)});
+/* ---------- 詳しい使い方（10段階） ---------- */
+const TOUR=[
+ {q:'#deck .hero',h:'今日の種',p:'毎日ひとつ届く、言い換えのお題です。左右にスワイプすると、ほかの種に移れます。'},
+ {q:'#v-today .addbox',h:'蕾をつける',p:'ここに、あなたの言い換えを書いて「蕾」としてつけます。例文やニュアンスも添えられます。'},
+ {q:'@[data-like]',h:'花びら',p:'いいと思った蕾に贈ります。4枚集まると満開に。毎週、花びらがいちばん多い蕾には「今週の一輪挿し」、いちばん多く集めた人には「今週の花冠」が贈られます。'},
+ {q:'@[data-hopen]',h:'葉書を送る',p:'「情景が浮かぶ」「思わず笑った」など、どこが良かったかを葉っぱの葉書で伝えられます。'},
+ {q:['@[data-used]','@[data-card]'],h:'使いました・画像にする',p:'自分の作品で使ったら「使いました」で知らせられます。「画像にする」で、花で飾ったカードにもできます。種の上の「お礼」で、種をまいた人に気持ちを届けることもできます。'},
+ {q:'@[data-save]',h:'栞（押し花帳）',p:'栞を押すと、気に入った蕾を押し花帳にしまっておけます。押し花帳は「自分の庭」から見られます。'},
+ {q:'@.whob',h:'名前',p:'名前を押すと、その人の庭が開きます。「お気に入りの庭」にすると、その人の新しい蕾が自分の庭に届きます。'},
+ {q:'#v-today .kujiwrap',h:'蕾のくじ',p:'引くと、どこかの種のどんな蕾が咲くかはお楽しみ。思わぬ言葉に出会えます。'},
+ {q:'#tabs [data-v=list]',h:'種一覧と検索',p:'すべての種が並びます。種・蕾・人から探せて、自分で新しい種をまくこともできます。'},
+ {q:'#tabs [data-v=garden]',h:'自分の庭',p:'つけた蕾、届いた花びらや葉書、押し花帳、お気に入りの庭が並びます。使い方は、右上の「？」からいつでも見られます。'}];
+let tourI=-1;
+let tourEid=null;
+function tourLi(){let li=tourEid&&document.querySelector('#v-today li[data-eid="'+CSS.escape(tourEid)+'"]');if(!li){const all=[...document.querySelectorAll('#v-today li[data-eid]')];li=all.find(x=>x.querySelector('[data-used]'))||all[0];tourEid=li?li.dataset.eid:null}return li}
+function tourEls(st){const qs=Array.isArray(st.q)?st.q:[st.q];return qs.map(q=>{if(q[0]==='@'){const li=tourLi();return li&&li.querySelector(q.slice(1))}const all=[...document.querySelectorAll(q)];return all.find(x=>x.offsetParent!==null)}).filter(Boolean)}
+let tourTick=null;
+function tourPlace(){if(tourI<0)return;const st=TOUR[tourI],els=tourEls(st),hole=$('#tourHole'),tip=$('#tourTip');const vw=innerWidth,vh=innerHeight,pad=6;
+  let r=null;if(els.length){const rs=els.map(x=>x.getBoundingClientRect());r={l:Math.min(...rs.map(x=>x.left)),t:Math.min(...rs.map(x=>x.top)),r:Math.max(...rs.map(x=>x.right)),b:Math.max(...rs.map(x=>x.bottom))}}
+  if(r){hole.classList.remove('none');Object.assign(hole.style,{left:r.l-pad+'px',top:r.t-pad+'px',width:r.r-r.l+pad*2+'px',height:r.b-r.t+pad*2+'px'})}else{hole.classList.add('none');Object.assign(hole.style,{left:vw/2+'px',top:vh/2+'px'})}
+  const tw=tip.offsetWidth,th=tip.offsetHeight;let x,y;
+  if(r){x=Math.min(Math.max(12,(r.l+r.r)/2-tw/2),vw-tw-12);y=r.b+pad+12;if(y+th>vh-12){y=r.t-pad-12-th;if(y<12)y=Math.min(vh-th-12,r.b+pad+12)}}else{x=(vw-tw)/2;y=(vh-th)/2}
+  tip.style.left=x+'px';tip.style.top=Math.max(12,y)+'px'}
+function tourShow(i){tourI=i;const st=TOUR[i];$('#tourN').textContent=`${i+1} / ${TOUR.length}`;$('#tourH').textContent=st.h;$('#tourP').textContent=st.p;
+  $('#tourBack').disabled=i===0;$('#tourNext').textContent=i===TOUR.length-1?'はじめる':'次へ';
+  const els=tourEls(st);if(els[0]){const rc=els[0].getBoundingClientRect();if(rc.top<90||rc.bottom>innerHeight-240)scrollTo({top:scrollY+rc.top-Math.max(100,innerHeight*.28),behavior:'instant'})}
+  requestAnimationFrame(()=>requestAnimationFrame(tourPlace))}
+function tourStart(){showGuide(false);LS('guide',1);if(view!=='today')go('today');else scrollTo(0,0);tourEid=null;['#tourBlock','#tourHole','#tourTip'].forEach(q=>$(q).hidden=false);clearInterval(tourTick);tourTick=setInterval(tourPlace,600);setTimeout(()=>tourShow(0),60)}
+function tourEnd(){tourI=-1;clearInterval(tourTick);['#tourBlock','#tourHole','#tourTip'].forEach(q=>$(q).hidden=true);scrollTo({top:0,behavior:'smooth'})}
+$('#guideTour').addEventListener('click',tourStart);
+$('#tourNext').addEventListener('click',()=>tourI>=TOUR.length-1?tourEnd():tourShow(tourI+1));
+$('#tourBack').addEventListener('click',()=>tourI>0&&tourShow(tourI-1));
+$('#tourSkip').addEventListener('click',tourEnd);
+addEventListener('resize',()=>tourPlace());addEventListener('scroll',()=>{if(tourI>=0)tourPlace()},{passive:true});
+document.addEventListener('keydown',e=>{if(tourI<0)return;if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight')$('#tourNext').click();if(e.key==='ArrowLeft')$('#tourBack').click()});
 if(!LS('guide'))showGuide(true);
 
 /* 共有リンクから来たとき */
@@ -983,6 +1046,7 @@ function failToast(err){const c=err&&err.code||'';toast(isBan(ME)?'このアカ�
 function W(p,ok){return p.then(()=>{if(ok)toast(ok);return true}).catch(err=>{failToast(err);return false})}
 function pushReact(part,ok){const doc={hag:my('hag'),used:my('used'),thanks:my('thanks'),...part};return W(fs.doc('react/'+ME).set(doc),ok)}
 function pushSaves(m,memo,ok){return W(fs.doc('users/'+ME+'/data/saves').set({ids:Object.keys(m),at:m,memo:memo||{}}),ok)}
+function pushFavs(ok){return W(fs.doc('users/'+ME+'/data/favs').set({ids:Object.keys(S.favs||{}),at:S.favs||{}}),ok)}
 function pushPrefs(){if(!ME)return;fs.doc('users/'+ME+'/data/prefs').set({consent:!!S.consent,inboxSeen:S.inboxSeen||0},{merge:true}).catch(()=>{})}
 function pushReport(eid,kind,note){const ids=[...new Set(myReports().concat(eid))],kinds={...(S.myRk||{}),[eid]:kind},notes={...(S.myRn||{})};if(note)notes[eid]=note;W(fs.doc('reports/'+ME).set({ids,kinds,notes}),'管理者に知らせました')}
 function googleLogin(){const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(err=>{if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(p);else if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('ログインできませんでした')})}
@@ -1038,6 +1102,7 @@ try{
       try{await fs.doc('admin/check').get();isOwner=true}catch(e){isOwner=false}
       if(isOwner)userSubs.push(fs.collection('reports').onSnapshot(s=>{const o={},rk={},rn={};s.docs.forEach(x=>{const v=x.data()||{};o[x.id]=Array.isArray(v.ids)?v.ids:[];for(const [e,k] of Object.entries(v.kinds||{}))rk[x.id+'|'+e]=k;for(const [e,n] of Object.entries(v.notes||{}))rn[x.id+'|'+e]=n});S.reports=o;S.rk=rk;S.rnote=rn;const me=s.docs.find(x=>x.id===ME);S.myRk=me?(me.data().kinds||{}):{};S.myRn=me?(me.data().notes||{}):{};soon()},()=>{}));
       else userSubs.push(fs.doc('reports/'+u.uid).onSnapshot(s=>{const v=s.exists?s.data()||{}:{};S.reports={[u.uid]:Array.isArray(v.ids)?v.ids:[]};S.myRk=v.kinds||{};S.myRn=v.notes||{};soon()},()=>{}));
+      userSubs.push(fs.doc('users/'+u.uid+'/data/favs').onSnapshot(s=>{const v=s.exists?s.data()||{}:{};const at=v.at||{};const m={};(Array.isArray(v.ids)?v.ids:[]).forEach(id=>m[id]=at[id]||1);S.favs=m;soon()},()=>{}));
       userSubs.push(fs.doc('users/'+u.uid+'/data/saves').onSnapshot(s=>{const v=s.exists?s.data()||{}:{};const at=v.at||{};const m={};(Array.isArray(v.ids)?v.ids:[]).forEach(id=>m[id]=at[id]||1);S.saves={[u.uid]:m};S.memo=v.memo||{};soon()},()=>{}));
       userSubs.push(fs.doc('users/'+u.uid+'/data/prefs').onSnapshot(s=>{const v=s.exists?s.data()||{}:{};S.consent=!!v.consent;const first=!prefsLoaded;S.inboxSeen=v.inboxSeen||Date.now();if(first)seenBefore=S.inboxSeen;prefsLoaded=true;soon();if(first){if(!s.exists)pushPrefs();setTimeout(maybeOld,800)}},()=>{}));
       setTimeout(()=>{if(ME&&!myNick()&&loaded){$('#nickDlg').querySelector('input').value='';openD('nickDlg')}},1500);
