@@ -82,7 +82,7 @@ main{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 60px}
 .nick{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .topics button{grid-template-columns:minmax(0,1fr);padding-right:64px!important;min-height:84px!important}
 .topics .grow{position:absolute;right:6px;bottom:4px;width:54px;height:72px}
-.topics .st-bud b{color:var(--mute)}
+.topics 
 .wmark{width:16px;height:16px;vertical-align:-3px;margin-left:2px}
 .season{font-size:12px;color:var(--mute);letter-spacing:.14em;display:block;margin-top:2px}
 #admBtn{position:fixed;left:12px;bottom:14px;z-index:8;background:var(--paper);border:1px solid var(--hana);color:var(--ink);border-radius:2px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
@@ -229,12 +229,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .row2 .sp{flex:1}
 .shiori{width:22px;height:26px}
 .acts button[data-save]{padding:0 8px}
+.acts button[data-like]{position:relative;background:#fff}
+.acts button[data-like].on{border:2px solid var(--hanaInk)!important;background:color-mix(in srgb,var(--hana2) 35%,#fff)}
+.acts button[data-like].on::after{content:"✓";position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;background:var(--hanaInk);color:#fff;font:700 11px/18px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
 .src{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .whob{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 .whob.win{color:var(--hanaInk)}
 .bdg{display:inline-flex;gap:1px;vertical-align:-3px;margin-left:2px}.bdg svg{width:17px;height:17px;display:block}.bdgb{cursor:pointer;padding:2px;margin:-2px 0;border-radius:4px;display:inline-block}.bdgb:hover{background:var(--line)}
 .bdginfo{display:flex;gap:12px;align-items:center}.bdginfo svg{width:44px;height:44px;flex:none}.bdginfo .dh{display:block;margin:0}
 .usedn{font-size:12px;color:var(--mute)}
+.tanon{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin:6px 0 0}.tanon input{width:auto;min-height:0}
+.pgn{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}.pgn button{min-height:36px}.pgn button:disabled{opacity:.4}
 .pbio{margin:4px 0 2px;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .favb{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border-color:var(--hana);color:var(--hanaInk)}.favb svg{width:18px;height:18px}.favb.on{background:var(--hana2);font-weight:700}
 /* スワイプ */
@@ -669,7 +674,7 @@ function vList(){
   if(q)return top+searchHTML(q);
   let ts=plainT();if(catF)ts=ts.filter(t=>catsOf(t).includes(catF));
   ts.sort(lsort==='few'?(a,b)=>entOf(a.id).length-entOf(b.id).length||b.at-a.at:(a,b)=>b.at-a.at);
-  return `${top}${hotHTML()}${isBan(ME)?banNote:''}<form class="add" id="topicF"${isBan(ME)?' hidden':''}><h3><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>種をまく</h3><input name="word" maxlength="30" placeholder="言い換えたい言葉（例：笑う）" required aria-label="お題の言葉" value="${esc(dr('__topic').text)}"><div class="cats" role="group" aria-label="分類">${CATS.map(c=>`<button type="button" class="chip" data-tcat="${c}" aria-pressed="${tcats().includes(c)}">${c}</button>`).join('')}<span class="mute" style="font-size:12px;align-self:center">ジャンルは2つまで選べます</span></div><p class="dup" id="dupMsg" aria-live="polite">${dupHTML(dr('__topic').text)}</p><button class="pri" id="topicBtn"${dupOf(dr('__topic').text)?' disabled':''}>まく</button></form>
+  return `${top}${hotHTML()}${isBan(ME)?banNote:''}<form class="add" id="topicF"${isBan(ME)?' hidden':''}><h3><svg class="ic" aria-hidden="true"><use href="#fl"/></svg>種をまく</h3><input name="word" maxlength="30" placeholder="言い換えたい言葉（例：笑う）" required aria-label="お題の言葉" value="${esc(dr('__topic').text)}"><div class="cats" role="group" aria-label="分類">${CATS.map(c=>`<button type="button" class="chip" data-tcat="${c}" aria-pressed="${tcats().includes(c)}">${c}</button>`).join('')}<span class="mute" style="font-size:12px;align-self:center">ジャンルは2つまで選べます</span></div>${owner()?`<label class="tanon"><input type="checkbox" name="tAnon" checked> 名前を出さずに「はじめからある種」としてまく（管理者だけ）</label>`:''}<p class="dup" id="dupMsg" aria-live="polite">${dupHTML(dr('__topic').text)}</p><button class="pri" id="topicBtn"${dupOf(dr('__topic').text)?' disabled':''}>まく</button></form>
   <div class="bar"><span class="seg"><button data-lsort="new" aria-pressed="${lsort==='new'}">新しい順</button><button data-lsort="few" aria-pressed="${lsort==='few'}">まだ蕾がない順</button></span></div>
   <div class="bar cats">${['すべて',...CATS].map(c=>`<button class="chip" data-catf="${c}" aria-pressed="${(catF||'すべて')===c}">${c}</button>`).join('')}</div>
   <div class="topics">${ts.map(t=>{const n=entOf(t.id).length,[s,l]=stage(n);return `<button data-topic="${esc(t.id)}" class="st-${s}"><svg class="grow" aria-hidden="true"><use href="#${s}"/></svg><b>${esc(t.word)}</b><span>${l}・蕾${n}つ</span><span class="catl">${catsOf(t).join('・')}</span></button>`}).join('')||'<p class="empty" style="grid-column:1/-1">見つかりません</p>'}</div>`}
@@ -803,7 +808,7 @@ let tidy=false,sheetAct=null;
 function sheet(html){$('#sheetIn').innerHTML=html;openD('sheet')}
 function tidyFor(kind,id){const sb=(a,l,cls='')=>`<button class="${cls}" data-sa="${a}" data-sid="${esc(id)}">${l}</button>`;
   if(kind==='e'){const e=S.entries.find(x=>x.id===id);if(!e)return;sheet(`<b class="dh">蕾「${esc(e.text)}」</b><p class="mute" style="margin:0">${esc(nick(e.by))}さんの蕾</p>${sb('delE','この蕾を消す','red')}${e.by?`<button data-person-tidy="${esc(e.by)}">${esc(nick(e.by))}さんの操作へ</button>`:''}<button data-close="sheet">やめる</button>`)}
-  if(kind==='t'){const t=S.topics.find(x=>x.id===id);if(!t)return;sheet(`<b class="dh">種「${esc(t.word)}」</b><p class="mute" style="margin:0">ついている蕾${entOf(t.id).length}つも一緒に消えます。</p>${sb('delT','この種を消す','red')}<div class="lab2" style="margin-top:6px">ジャンルを変える（2つまで）</div><div class="cats">${(S.acats=catsOf(t).slice(),CATS.map(c=>`<button type="button" class="chip" data-acat="${c}" aria-pressed="${S.acats.includes(c)}">${c}</button>`).join(''))}</div><button data-acatgo="${esc(t.id)}">このジャンルにする</button><button data-close="sheet">やめる</button>`)}
+  if(kind==='t'){const t=S.topics.find(x=>x.id===id);if(!t)return;sheet(`<b class="dh">種「${esc(t.word)}」</b><p class="mute" style="margin:0">ついている蕾${entOf(t.id).length}つも一緒に消えます。</p>${sb('delT','この種を消す','red')}${t.by?`<button data-tanon="${esc(t.id)}">名前を外して「はじめからある種」にする</button>`:''}<div class="lab2" style="margin-top:6px">ジャンルを変える（2つまで）</div><div class="cats">${(S.acats=catsOf(t).slice(),CATS.map(c=>`<button type="button" class="chip" data-acat="${c}" aria-pressed="${S.acats.includes(c)}">${c}</button>`).join(''))}</div><button data-acatgo="${esc(t.id)}">このジャンルにする</button><button data-close="sheet">やめる</button>`)}
   if(kind==='u'){if(id===ME){sheet('<b class="dh">あなた自身です</b><p style="margin:0">自分には片付けの操作はできません。</p><button data-close="sheet">閉じる</button>');return}
     const lw=weekStart(Date.now())-WK,bs=badgesOf(id),n=S.entries.filter(e=>e.by===id).length;
     sheet(`<b class="dh">${esc(nick(id))}さん</b><p class="mute" style="margin:0">蕾${n}個・${(S.users[id]||{}).guest?'ゲスト':'Google'}</p>${sb('nick','名前をリセット','red')}${(S.users[id]||{}).bio?sb('bio','ひとことを消す','red'):''}${isBan(id)?sb('unban','BANを解除'):sb('ban','BANする','red')}${sb('wipe',`投稿をすべて消す（蕾${n}個・種${S.topics.filter(t=>t.by===id).length}個）`,'red')}
@@ -858,6 +863,8 @@ document.addEventListener('click',e=>{
   if(d.lsort){lsort=d.lsort;forceRender();return}
   if(d.psort){psort=d.psort;forceRender();return}
   if(d.gsub){gsub=d.gsub;forceRender();return}
+  if(d.tanon){W(fs.doc('topics/'+d.tanon).update({by:''}),'「はじめからある種」にしました').then(()=>{$('#sheet').close();forceRender()});return}
+  if(d.tpg){S.tpage=(S.tpage||0)+(+d.tpg);admTodayList();return}
   if(d.fav){const f=S.favs||(S.favs={});const on=!f[d.fav];if(on)f[d.fav]=Date.now();else delete f[d.fav];pushFavs(on?'お気に入りの庭にしました':'お気に入りの庭から外しました');forceRender();return}
   if(d.hkseen){S.hkSeen=true;LS('hkSeen',1);forceRender();return}
   if(d.hkgo){S.hkBand=true;go('hanakai');return}
@@ -906,7 +913,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.classList.contains('eform')){const cur=S.entries.find(x=>x.id===f.dataset.eid);if(!cur||cur.by!==ME||cur.edited)return;const text=f.text.value.trim();if(!text)return;if(hasNG(text+f.ex.value)){toast('使えない言葉が含まれています');return}
     W(fs.doc('entries/'+cur.id).update({text,ex:f.ex.value.trim(),src:f.src.value.trim(),tags:[...f.querySelectorAll('[data-epick][aria-pressed=true]')].map(x=>x.dataset.epick),edited:true,editedAt:Date.now()}),'編集しました').then(ok=>{if(ok){editing=null;forceRender()}});return}
   if(f.id==='topicF'){const w=f.word.value.trim();if(!w)return;if(needNick())return;const dd=dupOf(w);if(dd){toast('「'+dd.word+'」はもう種としてまかれています');return}if(hasNG(w)){toast('使えない言葉が含まれています');return}if(!rateOK('t'))return;
-    const id=wid(w);W(fs.doc('topics/'+id).set({word:w,by:ME,at:Date.now(),cat:(tcats()[0]||'その他'),cats:(tcats().length?tcats().slice():['その他'])}),'種をまきました').then(ok=>{if(!ok)return;S.posts.push({k:'t',at:Date.now()});LS('posts',S.posts.slice(-200));delete drafts.__topic;deck=null;topicId=id;prevView='list';view='topic';forceRender()});return}
+    const id=wid(w);W(fs.doc('topics/'+id).set({word:w,by:(owner()&&f.tAnon&&f.tAnon.checked)?'':ME,at:Date.now(),cat:(tcats()[0]||'その他'),cats:(tcats().length?tcats().slice():['その他'])}),'種をまきました').then(ok=>{if(!ok)return;S.posts.push({k:'t',at:Date.now()});LS('posts',S.posts.slice(-200));delete drafts.__topic;deck=null;topicId=id;prevView='list';view='topic';forceRender()});return}
   if(f.classList.contains('add')&&f.dataset.tid){postEntry(f);return}
 });
 let pendingNick=null;
@@ -949,7 +956,11 @@ function reportList(){const c={};for(const [u,ids] of Object.entries(S.reports))
 function kindsOf(id){const c={};for(const [u,ids] of Object.entries(S.reports)){if(isBan(u)||!ids.includes(id))continue;const k=(S.rk||{})[u+'|'+id]||'その他';c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${k} ${n}`).join('・')}
 function notesOf(id){return Object.entries(S.rnote||{}).filter(([k])=>k.endsWith('|'+id)&&!isBan(k.split('|')[0])).map(([,v])=>v)}
 const repOf=uid=>reportList().filter(x=>x.e.by===uid).reduce((n,x)=>n+x.n,0);
-function admToday(){const t=todayTopic();$('#admT').innerHTML=`<p style="margin:0 0 4px">いまの今日の種：<b>「${t?esc(t.word):'―'}」</b></p><div class="bar" style="margin:0">${plainT().slice(0,12).map(x=>`<button class="chip" data-pick-t="${esc(x.id)}" aria-pressed="${t&&t.id===x.id}">${esc(x.word)}</button>`).join('')}</div>`}
+function admToday(){const box=$('#admT');if(!box.querySelector('#tq')){box.innerHTML=`<p id="admTnow" style="margin:0 0 4px"></p><input id="tq" type="search" placeholder="種の名前で探す" aria-label="今日の種にする種を名前で探す" style="margin:4px 0 8px;width:100%"><div id="admTl"></div>`;box.querySelector('#tq').addEventListener('input',()=>{S.tpage=0;admTodayList()})}admTodayList()}
+function admTodayList(){const t=todayTopic();$('#admTnow').innerHTML=`いまの今日の種：<b>「${t?esc(t.word):'―'}」</b>`;
+  const q=norm(($('#tq')||{}).value||'');let ts=plainT().slice().sort((a,b)=>(b.at||0)-(a.at||0));if(q)ts=ts.filter(x=>norm(x.word).includes(q));
+  const PS=15,pages=Math.max(1,Math.ceil(ts.length/PS));S.tpage=Math.max(0,Math.min(S.tpage||0,pages-1));const cur=ts.slice(S.tpage*PS,S.tpage*PS+PS);
+  $('#admTl').innerHTML=`<div class="bar" style="margin:0">${cur.map(x=>`<button class="chip" data-pick-t="${esc(x.id)}" aria-pressed="${!!(t&&t.id===x.id)}">${esc(x.word)}</button>`).join('')||'<span class="mute">見つかりません</span>'}</div>${pages>1?`<div class="pgn"><button data-tpg="-1" ${S.tpage===0?'disabled':''}>‹ 前へ</button><span>${S.tpage+1} / ${pages}ページ（${ts.length}個）</span><button data-tpg="1" ${S.tpage>=pages-1?'disabled':''}>次へ ›</button></div>`:`<p class="mute" style="margin:6px 0 0;font-size:12px">${ts.length}個・新しい順</p>`}`}
 function admGuest(){$('#admG').innerHTML=`<span class="seg"><button data-guest="on" aria-pressed="${S.guestOK}">オン</button><button data-guest="off" aria-pressed="${!S.guestOK}">オフ</button></span><span class="mute">オフにすると、ルールでもゲストの投稿を止めます</span>`}
 function admUsers(){const q=norm(($('#uq')||{}).value||'');const all=new Set(Object.keys(S.users));S.entries.forEach(e=>e.by&&all.add(e.by));S.topics.forEach(t=>t.by&&all.add(t.by));let ids=[...all].filter(id=>id!==ME&&(!q||norm(nick(id)).includes(q)));
   const bn=id=>S.entries.filter(e=>e.by===id).length;ids.sort(usort==='buds'?(a,b)=>bn(b)-bn(a):usort==='rep'?(a,b)=>repOf(b)-repOf(a)||bn(b)-bn(a):(a,b)=>((S.users[b]||{}).joined||0)-((S.users[a]||{}).joined||0));
